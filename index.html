@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LogiTrack – Suzano | Gestão de Ocorrências Logísticas</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --suzano-green: #1a6b3c;
+  --suzano-green-light: #2d8f55;
+  --suzano-green-pale: #e8f5ee;
+  --suzano-green-mid: #c8e6d4;
+  --suzano-earth: #8b6914;
+  --suzano-earth-light: #f5e9c8;
+  --suzano-teal: #0d4f6e;
+  --suzano-teal-light: #e0f0f8;
+  --suzano-orange: #e07b2a;
+  --suzano-red: #c0392b;
+  --suzano-red-light: #fde8e8;
+  --white: #ffffff;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+  --sidebar-w: 260px;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04);
+  --shadow-lg: 0 10px 40px rgba(0,0,0,0.12), 0 4px 16px rgba(0,0,0,0.06);
+  --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--gray-50);
+  color: var(--gray-800);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ─── LOGIN ───────────────────────────────────────────── */
+#loginScreen {
+  min-height: 100vh;
+  display: flex;
+  background: linear-gradient(135deg, var(--suzano-green) 0%, var(--suzano-teal) 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+#loginScreen::before {
+  content: '';
+  position: absolute;
+  width: 600px; height: 600px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 50%;
+  top: -200px; left: -200px;
+}
+
+#loginScreen::after {
+  content: '';
+  position: absolute;
+  width: 400px; height: 400px;
+  background: rgba(255,255,255,0.03);
+  border-radius: 50%;
+  bottom: -100px; right: -100px;
+}
+
+.login-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 60px;
+  position: relative;
+  z-index: 1;
+}
+
+.login-brand {
+  margin-bottom: 48px;
+}
+
+.login-logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.logo-mark {
+  width: 48px; height: 48px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.login-logo .brand-name {
+  font-size: 28px;
+  font-weight: 700;
+  color: white;
+  letter-spacing: -0.5px;
+}
+
+.login-logo .brand-sub {
+  font-size: 11px;
+  color: rgba(255,255,255,0.6);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-weight: 500;
+}
+
+.login-tagline {
+  color: rgba(255,255,255,0.8);
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 320px;
+}
+
+.login-stats {
+  display: flex;
+  gap: 32px;
+  margin-top: 48px;
+}
+
+.login-stat {
+  color: white;
+}
+
+.login-stat .num {
+  font-size: 28px;
+  font-weight: 700;
+  display: block;
+}
+
+.login-stat .lbl {
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.login-right {
+  width: 480px;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px;
+  position: relative;
+}
+
+.login-form-wrap {
+  width: 100%;
+  max-width: 360px;
+}
+
+.login-form-wrap h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--gray-900);
+  margin-bottom: 6px;
+}
+
+.login-form-wrap p {
+  color: var(--gray-500);
+  margin-bottom: 32px;
+  font-size: 14px;
+}
+
+/* ─── FORMS ───────────────────────────────────────────── */
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-700);
+  margin-bottom: 6px;
+}
+
+.form-control {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--gray-800);
+  background: white;
+  transition: var(--transition);
+  outline: none;
+}
+
+.form-control:focus {
+  border-color: var(--suzano-green);
+  box-shadow: 0 0 0 3px rgba(26, 107, 60, 0.1);
+}
+
+.form-control::placeholder { color: var(--gray-400); }
+
+select.form-control { cursor: pointer; }
+
+textarea.form-control { resize: vertical; min-height: 100px; }
+
+/* ─── BUTTONS ─────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: var(--transition);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--suzano-green);
+  color: white;
+}
+.btn-primary:hover { background: var(--suzano-green-light); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+
+.btn-secondary {
+  background: white;
+  color: var(--gray-700);
+  border: 1.5px solid var(--gray-200);
+}
+.btn-secondary:hover { background: var(--gray-50); border-color: var(--gray-300); }
+
+.btn-danger {
+  background: var(--suzano-red);
+  color: white;
+}
+.btn-danger:hover { opacity: 0.9; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--gray-600);
+  padding: 8px 12px;
+}
+.btn-ghost:hover { background: var(--gray-100); color: var(--gray-800); }
+
+.btn-sm { padding: 6px 12px; font-size: 13px; }
+.btn-lg { padding: 13px 28px; font-size: 15px; }
+.btn-full { width: 100%; }
+
+.btn-icon {
+  width: 36px; height: 36px;
+  padding: 0;
+  border-radius: 8px;
+}
+
+/* ─── TABS (Login) ────────────────────────────────────── */
+.auth-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--gray-100);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 28px;
+}
+
+.auth-tab {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-500);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.auth-tab.active {
+  background: white;
+  color: var(--suzano-green);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ─── APP LAYOUT ──────────────────────────────────────── */
+#app {
+  display: none;
+  min-height: 100vh;
+}
+
+#app.visible {
+  display: flex;
+}
+
+/* ─── SIDEBAR ─────────────────────────────────────────── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: white;
+  border-right: 1px solid var(--gray-200);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+  transition: var(--transition);
+}
+
+.sidebar-logo {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--gray-100);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sidebar-logo-mark {
+  width: 38px; height: 38px;
+  background: var(--suzano-green);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+  flex-shrink: 0;
+}
+
+.sidebar-logo-text { flex: 1; min-width: 0; }
+.sidebar-logo-text .name { font-size: 16px; font-weight: 700; color: var(--gray-900); line-height: 1.2; }
+.sidebar-logo-text .tag {
+  font-size: 10px;
+  color: var(--suzano-green);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.sidebar-section {
+  padding: 16px 12px 8px;
+}
+
+.sidebar-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--gray-400);
+  padding: 0 8px;
+  margin-bottom: 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--gray-600);
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  font-size: 13.5px;
+  position: relative;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+
+.nav-item:hover {
+  background: var(--suzano-green-pale);
+  color: var(--suzano-green);
+}
+
+.nav-item.active {
+  background: var(--suzano-green-pale);
+  color: var(--suzano-green);
+  font-weight: 600;
+}
+
+.nav-item .icon { font-size: 16px; flex-shrink: 0; }
+
+.nav-badge {
+  margin-left: auto;
+  background: var(--suzano-green);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 20px;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 16px;
+  border-top: 1px solid var(--gray-100);
+}
+
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.user-card:hover { background: var(--gray-50); }
+
+.user-avatar {
+  width: 34px; height: 34px;
+  background: var(--suzano-green);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+
+.user-info { flex: 1; min-width: 0; }
+.user-info .uname { font-size: 13px; font-weight: 600; color: var(--gray-800); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-info .urole { font-size: 11px; color: var(--gray-500); }
+
+/* ─── MAIN ────────────────────────────────────────────── */
+.main {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── TOPBAR ──────────────────────────────────────────── */
+.topbar {
+  height: 60px;
+  background: white;
+  border-bottom: 1px solid var(--gray-200);
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.topbar-title { font-size: 17px; font-weight: 700; color: var(--gray-900); }
+.topbar-breadcrumb {
+  font-size: 13px;
+  color: var(--gray-400);
+  margin-left: 4px;
+}
+
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+.notif-btn {
+  position: relative;
+  width: 36px; height: 36px;
+  border: none;
+  background: var(--gray-100);
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: var(--transition);
+}
+
+.notif-btn:hover { background: var(--gray-200); }
+
+.notif-dot {
+  position: absolute;
+  top: 6px; right: 6px;
+  width: 8px; height: 8px;
+  background: var(--suzano-red);
+  border-radius: 50%;
+  border: 2px solid white;
+}
+
+/* ─── PAGE CONTENT ────────────────────────────────────── */
+.page-content {
+  padding: 28px;
+  flex: 1;
+}
+
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.2s ease; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── CARDS ───────────────────────────────────────────── */
+.card {
+  background: white;
+  border-radius: var(--radius);
+  border: 1px solid var(--gray-200);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.card-title { font-size: 16px; font-weight: 700; color: var(--gray-900); }
+.card-subtitle { font-size: 13px; color: var(--gray-500); margin-top: 2px; }
+
+/* ─── KPI GRID ────────────────────────────────────────── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.kpi-card {
+  background: white;
+  border-radius: var(--radius);
+  border: 1px solid var(--gray-200);
+  padding: 20px 24px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+  transition: var(--transition);
+}
+
+.kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--kpi-color, var(--suzano-green));
+}
+
+.kpi-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  margin-bottom: 14px;
+  background: var(--kpi-bg, var(--suzano-green-pale));
+}
+
+.kpi-value {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--gray-900);
+  line-height: 1;
+  margin-bottom: 4px;
+  font-feature-settings: 'tnum';
+}
+
+.kpi-label {
+  font-size: 13px;
+  color: var(--gray-500);
+  font-weight: 500;
+}
+
+.kpi-change {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.kpi-change.up { color: var(--suzano-green); }
+.kpi-change.down { color: var(--suzano-red); }
+
+/* ─── CHARTS GRID ─────────────────────────────────────── */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.chart-card {
+  background: white;
+  border-radius: var(--radius);
+  border: 1px solid var(--gray-200);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.chart-card canvas { max-height: 220px; }
+
+/* ─── BADGES/STATUS ───────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.badge-aberto { background: var(--suzano-earth-light); color: var(--suzano-earth); }
+.badge-analise { background: var(--suzano-teal-light); color: var(--suzano-teal); }
+.badge-resolvido { background: var(--suzano-green-pale); color: var(--suzano-green); }
+
+.badge-atraso { background: #fff3e0; color: #e65100; }
+.badge-avaria { background: var(--suzano-red-light); color: var(--suzano-red); }
+.badge-extravio { background: #f3e5f5; color: #7b1fa2; }
+.badge-outros { background: var(--gray-100); color: var(--gray-600); }
+
+.badge-admin { background: var(--suzano-green-pale); color: var(--suzano-green); }
+.badge-transportadora { background: var(--suzano-teal-light); color: var(--suzano-teal); }
+
+/* ─── TABLE ───────────────────────────────────────────── */
+.table-wrap { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead th {
+  background: var(--gray-50);
+  padding: 10px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--gray-500);
+  border-bottom: 1px solid var(--gray-200);
+  white-space: nowrap;
+  text-align: left;
+}
+
+tbody td {
+  padding: 13px 16px;
+  font-size: 13.5px;
+  color: var(--gray-700);
+  border-bottom: 1px solid var(--gray-100);
+  vertical-align: middle;
+}
+
+tbody tr {
+  transition: var(--transition);
+  cursor: pointer;
+}
+
+tbody tr:hover { background: var(--gray-50); }
+tbody tr:last-child td { border-bottom: none; }
+
+.col-id { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--gray-500); }
+.col-pedido { font-weight: 600; color: var(--gray-900); }
+
+/* ─── FILTERS BAR ─────────────────────────────────────── */
+.filters-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.filter-select {
+  padding: 8px 12px;
+  border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--gray-700);
+  background: white;
+  cursor: pointer;
+  outline: none;
+  transition: var(--transition);
+}
+
+.filter-select:focus { border-color: var(--suzano-green); }
+
+.search-input {
+  padding: 8px 14px;
+  border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--gray-800);
+  background: white;
+  outline: none;
+  transition: var(--transition);
+  min-width: 220px;
+}
+
+.search-input:focus { border-color: var(--suzano-green); box-shadow: 0 0 0 3px rgba(26,107,60,0.08); }
+.search-input::placeholder { color: var(--gray-400); }
+
+/* ─── MODALS ──────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+  animation: overlayIn 0.2s ease;
+}
+
+@keyframes overlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal {
+  background: white;
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 580px;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: modalIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-wide { max-width: 760px; }
+
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.92) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-header {
+  padding: 24px 24px 16px;
+  border-bottom: 1px solid var(--gray-100);
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.modal-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: var(--suzano-green-pale);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.modal-header-text h3 { font-size: 18px; font-weight: 700; color: var(--gray-900); }
+.modal-header-text p { font-size: 13px; color: var(--gray-500); margin-top: 2px; }
+
+.modal-close {
+  margin-left: auto;
+  width: 32px; height: 32px;
+  border: none;
+  background: var(--gray-100);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+
+.modal-close:hover { background: var(--gray-200); }
+
+.modal-body { padding: 24px; }
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--gray-100);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ─── DETAIL VIEW ─────────────────────────────────────── */
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.detail-item { }
+.detail-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--gray-400); margin-bottom: 4px; }
+.detail-value { font-size: 14px; color: var(--gray-800); font-weight: 500; }
+
+.detail-desc {
+  background: var(--gray-50);
+  border-radius: 8px;
+  padding: 14px;
+  font-size: 13.5px;
+  color: var(--gray-700);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+/* ─── TIMELINE ────────────────────────────────────────── */
+.timeline { margin-bottom: 20px; }
+.timeline-title { font-size: 14px; font-weight: 700; color: var(--gray-800); margin-bottom: 14px; }
+
+.timeline-item {
+  display: flex;
+  gap: 12px;
+  padding-bottom: 16px;
+  position: relative;
+}
+
+.timeline-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 30px;
+  bottom: 0;
+  width: 2px;
+  background: var(--gray-100);
+}
+
+.timeline-dot {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: var(--suzano-green-pale);
+  border: 2px solid var(--suzano-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.timeline-content { flex: 1; }
+.timeline-meta { font-size: 11px; color: var(--gray-400); margin-bottom: 4px; }
+.timeline-text { font-size: 13px; color: var(--gray-700); }
+
+/* ─── UPLOAD ZONE ─────────────────────────────────────── */
+.upload-zone {
+  border: 2px dashed var(--gray-300);
+  border-radius: var(--radius-sm);
+  padding: 28px;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+}
+
+.upload-zone:hover { border-color: var(--suzano-green); background: var(--suzano-green-pale); }
+.upload-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.upload-zone .upload-icon { font-size: 28px; margin-bottom: 8px; }
+.upload-zone .upload-text { font-size: 13px; color: var(--gray-500); }
+.upload-zone .upload-hint { font-size: 12px; color: var(--gray-400); margin-top: 4px; }
+
+/* ─── TOAST ───────────────────────────────────────────── */
+#toastContainer {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06);
+  min-width: 300px;
+  max-width: 400px;
+  animation: toastIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  border-left: 4px solid var(--suzano-green);
+}
+
+.toast.error { border-left-color: var(--suzano-red); }
+.toast.warning { border-left-color: var(--suzano-earth); }
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(40px) scale(0.9); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes toastOut {
+  to { opacity: 0; transform: translateX(40px) scale(0.9); }
+}
+
+.toast-icon { font-size: 20px; flex-shrink: 0; }
+.toast-text { flex: 1; }
+.toast-title { font-size: 13px; font-weight: 700; color: var(--gray-900); }
+.toast-msg { font-size: 12px; color: var(--gray-500); margin-top: 1px; }
+
+/* ─── EMPTY STATE ─────────────────────────────────────── */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.empty-icon { font-size: 48px; margin-bottom: 16px; }
+.empty-title { font-size: 18px; font-weight: 700; color: var(--gray-700); margin-bottom: 8px; }
+.empty-desc { font-size: 14px; color: var(--gray-400); }
+
+/* ─── LOADING ─────────────────────────────────────────── */
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255,255,255,0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9000;
+  backdrop-filter: blur(4px);
+}
+
+.loading-content { text-align: center; }
+.loading-content .big-spinner {
+  width: 44px; height: 44px;
+  border: 3px solid var(--suzano-green-pale);
+  border-top-color: var(--suzano-green);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 14px;
+}
+
+/* ─── ADMIN BADGE ─────────────────────────────────────── */
+.admin-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--suzano-green);
+  color: white;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+/* ─── SECTION HEADER ──────────────────────────────────── */
+.section-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 16px;
+}
+
+.section-header-left h1 { font-size: 22px; font-weight: 800; color: var(--gray-900); }
+.section-header-left p { font-size: 14px; color: var(--gray-500); margin-top: 3px; }
+
+/* ─── FORM GRID ───────────────────────────────────────── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-full { grid-column: 1 / -1; }
+
+/* ─── DIVIDER ─────────────────────────────────────────── */
+.divider { height: 1px; background: var(--gray-100); margin: 20px 0; }
+
+/* ─── SCROLLBAR ───────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gray-400); }
+
+/* ─── RESPONSIVE ──────────────────────────────────────── */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .charts-grid { grid-template-columns: 1fr; }
+  .login-left { display: none; }
+  .login-right { width: 100%; }
+  .form-grid { grid-template-columns: 1fr; }
+  .detail-grid { grid-template-columns: 1fr; }
+}
+
+/* ─── SUZANO HEADER STRIP ─────────────────────────────── */
+.suzano-strip {
+  height: 3px;
+  background: linear-gradient(90deg, var(--suzano-green) 0%, var(--suzano-green-light) 50%, var(--suzano-earth) 100%);
+}
+
+/* ─── PRIORITY INDICATOR ──────────────────────────────── */
+.row-actions { display: flex; gap: 6px; opacity: 0; transition: var(--transition); }
+tbody tr:hover .row-actions { opacity: 1; }
+
+/* ─── SUZANO LOGO SVG ─────────────────────────────────── */
+.suzano-wordmark {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--suzano-green);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+</style>
+</head>
+<body>
+
+<div id="toastContainer"></div>
+
+<!-- ════════════ LOGIN SCREEN ════════════ -->
+<div id="loginScreen">
+  <div class="login-left">
+    <div class="login-brand">
+      <div class="login-logo">
+        <div class="logo-mark">🌿</div>
+        <div>
+          <div class="brand-name">LogiTrack</div>
+          <div class="brand-sub">by Suzano</div>
+        </div>
+      </div>
+      <p class="login-tagline">Plataforma de gestão de ocorrências logísticas para transportadoras parceiras da Suzano.</p>
+    </div>
+    <div class="login-stats">
+      <div class="login-stat">
+        <span class="num">2.4k</span>
+        <span class="lbl">Ocorrências resolvidas</span>
+      </div>
+      <div class="login-stat">
+        <span class="num">98%</span>
+        <span class="lbl">Satisfação</span>
+      </div>
+      <div class="login-stat">
+        <span class="num">48h</span>
+        <span class="lbl">Tempo médio</span>
+      </div>
+    </div>
+  </div>
+  <div class="login-right">
+    <div class="login-form-wrap">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:28px;">
+        <div style="width:36px;height:36px;background:var(--suzano-green);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;">🌿</div>
+        <div>
+          <div style="font-size:15px;font-weight:800;color:var(--gray-900);">SUZANO</div>
+          <div style="font-size:10px;color:var(--gray-400);letter-spacing:1.5px;text-transform:uppercase;">LogiTrack</div>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('login')">Entrar</button>
+        <button class="auth-tab" onclick="switchTab('register')">Cadastrar</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="loginForm">
+        <h2>Bem-vindo de volta</h2>
+        <p>Acesse sua conta para gerenciar ocorrências</p>
+        <div class="form-group">
+          <label>E-mail</label>
+          <input type="email" class="form-control" id="loginEmail" placeholder="seu@email.com" value="admin@suzano.com.br">
+        </div>
+        <div class="form-group">
+          <label>Senha</label>
+          <input type="password" class="form-control" id="loginPassword" placeholder="••••••••" value="senha123">
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <label style="display:flex;align-items:center;gap:7px;font-size:13px;color:var(--gray-600);cursor:pointer;">
+            <input type="checkbox" style="accent-color:var(--suzano-green);"> Lembrar-me
+          </label>
+          <button style="background:none;border:none;color:var(--suzano-green);font-size:13px;font-weight:600;cursor:pointer;">Esqueceu a senha?</button>
+        </div>
+        <button class="btn btn-primary btn-full btn-lg" onclick="doLogin()">
+          Entrar na plataforma
+        </button>
+        <div style="margin-top:16px;text-align:center;font-size:12px;color:var(--gray-400);">
+          🔒 Acesso seguro com autenticação Supabase
+        </div>
+        <div style="margin-top:20px;padding:12px;background:var(--suzano-green-pale);border-radius:8px;font-size:12px;color:var(--suzano-green);">
+          <strong>Demo:</strong> admin@suzano.com.br / senha123 → Admin<br>
+          <strong>Demo:</strong> trans@logistica.com / senha123 → Transportadora
+        </div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="registerForm" style="display:none;">
+        <h2>Criar conta</h2>
+        <p>Registre sua transportadora no LogiTrack</p>
+        <div class="form-group">
+          <label>Nome completo</label>
+          <input type="text" class="form-control" id="regName" placeholder="João Silva">
+        </div>
+        <div class="form-group">
+          <label>E-mail corporativo</label>
+          <input type="email" class="form-control" id="regEmail" placeholder="joao@transportadora.com">
+        </div>
+        <div class="form-group">
+          <label>Transportadora</label>
+          <select class="form-control" id="regTransp">
+            <option value="">Selecione a transportadora</option>
+            <option>Rápido Transportes Ltda.</option>
+            <option>TransBrasil Logística</option>
+            <option>Sul Express Cargas</option>
+            <option>Norte Logística S.A.</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Senha</label>
+          <input type="password" class="form-control" id="regPass" placeholder="Mínimo 8 caracteres">
+        </div>
+        <button class="btn btn-primary btn-full btn-lg" onclick="doRegister()">
+          Criar conta
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ MAIN APP ════════════ -->
+<div id="app">
+  <div class="suzano-strip" style="position:fixed;top:0;left:0;right:0;z-index:200;"></div>
+  <div style="height:3px;"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-mark">🌿</div>
+      <div class="sidebar-logo-text">
+        <div class="name">LogiTrack</div>
+        <div class="tag">Suzano S.A.</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Principal</div>
+      <button class="nav-item active" onclick="navTo('dashboard', this)">
+        <span class="icon">📊</span> Dashboard
+      </button>
+      <button class="nav-item" onclick="navTo('ocorrencias', this)">
+        <span class="icon">📋</span> Ocorrências
+        <span class="nav-badge" id="navBadgeCount">0</span>
+      </button>
+      <button class="nav-item" onclick="navTo('nova', this)">
+        <span class="icon">➕</span> Nova ocorrência
+      </button>
+    </div>
+
+    <div class="sidebar-section" id="adminSection" style="display:none;">
+      <div class="sidebar-section-label">Administração</div>
+      <button class="nav-item" onclick="navTo('admin', this)">
+        <span class="icon">⚙️</span> Painel Admin
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-card" onclick="logout()">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <div class="user-info">
+          <div class="uname" id="userNameDisplay">Carregando...</div>
+          <div class="urole" id="userRoleDisplay">...</div>
+        </div>
+        <span style="font-size:18px;color:var(--gray-400);">⇒</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <button class="notif-btn" onclick="showToast('info','Notificações','Nenhuma nova notificação.')">
+          🔔 <span class="notif-dot"></span>
+        </button>
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--suzano-green-pale);border-radius:8px;">
+          <span style="font-size:12px;font-weight:700;color:var(--suzano-green);" id="topbarRole">—</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-content">
+
+      <!-- ── DASHBOARD PAGE ── -->
+      <div class="page active" id="page-dashboard">
+        <div class="section-header">
+          <div class="section-header-left">
+            <h1>Dashboard</h1>
+            <p>Visão geral das ocorrências logísticas</p>
+          </div>
+          <button class="btn btn-primary" onclick="navTo('nova', document.querySelector('.nav-item:nth-child(3)'))">
+            ➕ Nova ocorrência
+          </button>
+        </div>
+
+        <div class="kpi-grid" id="kpiGrid">
+          <!-- filled by JS -->
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Ocorrências por período</div>
+                <div class="card-subtitle">Últimos 7 dias</div>
+              </div>
+            </div>
+            <canvas id="chartLine"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Por tipo</div>
+                <div class="card-subtitle">Distribuição atual</div>
+              </div>
+            </div>
+            <canvas id="chartDoughnut"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Ocorrências recentes</div>
+              <div class="card-subtitle">Últimas registradas</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="navTo('ocorrencias',null)">Ver todas →</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Pedido/NF</th><th>Tipo</th><th>Status</th><th>Data</th><th>Ação</th>
+                </tr>
+              </thead>
+              <tbody id="recentTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── OCORRÊNCIAS PAGE ── -->
+      <div class="page" id="page-ocorrencias">
+        <div class="section-header">
+          <div class="section-header-left">
+            <h1>Ocorrências</h1>
+            <p>Gerencie todas as ocorrências logísticas</p>
+          </div>
+          <button class="btn btn-primary" onclick="navTo('nova',null)">➕ Nova</button>
+        </div>
+
+        <div class="card">
+          <div class="filters-bar">
+            <input class="search-input" placeholder="🔍 Buscar por pedido ou NF..." id="searchInput" oninput="renderOcorrencias()">
+            <select class="filter-select" id="filterStatus" onchange="renderOcorrencias()">
+              <option value="">Todos os status</option>
+              <option>Aberto</option>
+              <option>Em análise</option>
+              <option>Resolvido</option>
+            </select>
+            <select class="filter-select" id="filterTipo" onchange="renderOcorrencias()">
+              <option value="">Todos os tipos</option>
+              <option>Atraso</option>
+              <option>Avaria</option>
+              <option>Extravio</option>
+              <option>Outros</option>
+            </select>
+            <input type="date" class="filter-select" id="filterData" onchange="renderOcorrencias()" style="color:var(--gray-600);">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Pedido/NF</th><th>Transportadora</th><th>Tipo</th><th>Status</th><th>Data</th><th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="ocorrenciasTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── NOVA OCORRÊNCIA PAGE ── -->
+      <div class="page" id="page-nova">
+        <div class="section-header">
+          <div class="section-header-left">
+            <h1>Nova ocorrência</h1>
+            <p>Registre um novo problema logístico</p>
+          </div>
+        </div>
+
+        <div style="max-width:720px;">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📋 Informações da ocorrência</div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Transportadora</label>
+                <input type="text" class="form-control" id="novaTransp" readonly style="background:var(--gray-50);">
+              </div>
+              <div class="form-group">
+                <label>Número do Pedido / NF *</label>
+                <input type="text" class="form-control" id="novaPedido" placeholder="Ex: NF-000123">
+              </div>
+              <div class="form-group">
+                <label>Tipo de ocorrência *</label>
+                <select class="form-control" id="novaTipo">
+                  <option value="">Selecione o tipo</option>
+                  <option>Atraso</option>
+                  <option>Avaria</option>
+                  <option>Extravio</option>
+                  <option>Outros</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Data da ocorrência</label>
+                <input type="date" class="form-control" id="novaDataOco">
+              </div>
+              <div class="form-group form-full">
+                <label>Descrição detalhada *</label>
+                <textarea class="form-control" id="novaDesc" placeholder="Descreva o problema em detalhes: local, horário, circunstâncias, impacto na entrega..."></textarea>
+              </div>
+              <div class="form-group form-full">
+                <label>Anexos (imagens ou PDF)</label>
+                <div class="upload-zone" id="uploadZone">
+                  <input type="file" multiple accept="image/*,.pdf" onchange="handleFileUpload(event)">
+                  <div class="upload-icon">📎</div>
+                  <div class="upload-text">Clique ou arraste arquivos aqui</div>
+                  <div class="upload-hint">PNG, JPG, PDF — máx. 10MB por arquivo</div>
+                </div>
+                <div id="fileList" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;"></div>
+              </div>
+            </div>
+            <div style="margin-top:8px;display:flex;justify-content:flex-end;gap:10px;">
+              <button class="btn btn-secondary" onclick="navTo('ocorrencias',null)">Cancelar</button>
+              <button class="btn btn-primary btn-lg" id="btnRegistrar" onclick="registrarOcorrencia()">
+                ✅ Registrar ocorrência
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ADMIN PAGE ── -->
+      <div class="page" id="page-admin">
+        <div class="section-header">
+          <div class="section-header-left">
+            <h1>Painel Administrativo</h1>
+            <p>Gerenciamento completo de ocorrências e transportadoras</p>
+          </div>
+          <span class="admin-indicator">👑 Admin</span>
+        </div>
+
+        <div class="kpi-grid" id="adminKpiGrid" style="grid-template-columns:repeat(3,1fr);">
+          <!-- filled by JS -->
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚙️ Todas as ocorrências</div>
+          </div>
+          <div class="filters-bar">
+            <input class="search-input" placeholder="🔍 Buscar..." id="adminSearch" oninput="renderAdmin()">
+            <select class="filter-select" id="adminFilterTransp" onchange="renderAdmin()">
+              <option value="">Todas transportadoras</option>
+            </select>
+            <select class="filter-select" id="adminFilterStatus" onchange="renderAdmin()">
+              <option value="">Todos os status</option>
+              <option>Aberto</option>
+              <option>Em análise</option>
+              <option>Resolvido</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Pedido/NF</th><th>Transportadora</th><th>Tipo</th><th>Status</th><th>Data</th><th>Ações</th></tr>
+              </thead>
+              <tbody id="adminTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-content -->
+  </main>
+</div><!-- /app -->
+
+<!-- ════════════ DETAIL MODAL ════════════ -->
+<div id="detailModal" style="display:none;">
+  <div class="modal-overlay" onclick="closeDetailModal(event)">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <div class="modal-icon">📋</div>
+        <div class="modal-header-text">
+          <h3 id="detailTitle">Detalhes da ocorrência</h3>
+          <p id="detailSubtitle"></p>
+        </div>
+        <button class="modal-close" onclick="closeDetailModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-grid" id="detailGrid"></div>
+        <div class="divider"></div>
+        <div style="margin-bottom:14px;">
+          <div class="detail-label">Descrição</div>
+          <div class="detail-desc" id="detailDesc"></div>
+        </div>
+
+        <div class="timeline">
+          <div class="timeline-title">📅 Histórico de atualizações</div>
+          <div id="timelineContent"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div id="adminControls" style="display:none;">
+          <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:180px;">
+              <label class="detail-label" style="margin-bottom:6px;">Alterar status</label>
+              <select class="form-control" id="newStatus">
+                <option>Aberto</option>
+                <option>Em análise</option>
+                <option>Resolvido</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="detail-label" style="margin-bottom:8px;">Adicionar comentário</label>
+          <textarea class="form-control" id="newComment" placeholder="Digite um comentário ou atualização..." style="min-height:80px;"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeDetailModal()">Fechar</button>
+        <button class="btn btn-primary" onclick="saveComment()">💬 Salvar comentário</button>
+        <button class="btn btn-primary" id="btnUpdateStatus" onclick="updateStatus()" style="display:none;background:var(--suzano-teal);">
+          🔄 Atualizar status
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ LOADING OVERLAY ════════════ -->
+<div id="loadingOverlay" style="display:none;">
+  <div class="loading-overlay">
+    <div class="loading-content">
+      <div class="big-spinner"></div>
+      <div style="font-size:14px;font-weight:600;color:var(--gray-600);">Processando...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+//   ESTADO DA APLICAÇÃO
+// ════════════════════════════════════════════════
+const USERS = [
+  { id: 1, email: 'admin@suzano.com.br', password: 'senha123', name: 'Ana Paula Ferreira', role: 'admin', transportadora: 'Suzano S.A.' },
+  { id: 2, email: 'trans@logistica.com', password: 'senha123', name: 'Carlos Mendes', role: 'transportadora', transportadora: 'Rápido Transportes Ltda.' },
+  { id: 3, email: 'transnorte@norte.com', password: 'senha123', name: 'Fernanda Lima', role: 'transportadora', transportadora: 'Norte Logística S.A.' },
+];
+
+const TIPOS = ['Atraso','Avaria','Extravio','Outros'];
+const STATUS_LIST = ['Aberto','Em análise','Resolvido'];
+const TRANSPORTADORAS = ['Rápido Transportes Ltda.','TransBrasil Logística','Sul Express Cargas','Norte Logística S.A.'];
+
+let currentUser = null;
+let ocorrencias = [];
+let selectedOco = null;
+let uploadedFiles = [];
+let charts = {};
+
+// Seed de dados demo
+function seedData() {
+  const seed = [
+    { pedido:'NF-001234', tipo:'Atraso', status:'Aberto', transportadora:'Rápido Transportes Ltda.', desc:'Veículo apresentou pane mecânica na rodovia Anhanguera, km 47. Aguardando guincho.', userId:2 },
+    { pedido:'NF-002891', tipo:'Avaria', status:'Em análise', transportadora:'Rápido Transportes Ltda.', desc:'Caixas de papel A4 apresentaram amassados e umidade. Produto pode estar inutilizável.', userId:2 },
+    { pedido:'NF-003456', tipo:'Extravio', status:'Em análise', transportadora:'Norte Logística S.A.', desc:'Carga não localizada após transbordo em Campinas. Rastreamento não atualiza há 48h.', userId:3 },
+    { pedido:'NF-004100', tipo:'Outros', status:'Resolvido', transportadora:'TransBrasil Logística', desc:'Cliente recusou entrega por divergência de endereço no XML da NF. Reentrega agendada.', userId:2 },
+    { pedido:'NF-005678', tipo:'Atraso', status:'Resolvido', transportadora:'Sul Express Cargas', desc:'Greve de funcionários no terminal de cargas atrasou entrega em 3 dias úteis.', userId:2 },
+    { pedido:'NF-006321', tipo:'Avaria', status:'Aberto', transportadora:'Norte Logística S.A.', desc:'Bobina de celulose com danos na embalagem externa. Produto interno pode estar comprometido.', userId:3 },
+    { pedido:'NF-007890', tipo:'Atraso', status:'Aberto', transportadora:'Rápido Transportes Ltda.', desc:'Acidente na via bloqueou trânsito por 6 horas. Entrega atrasará 1 dia.', userId:2 },
+  ];
+  const days = [6,5,4,4,3,2,1];
+  ocorrencias = seed.map((s, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - days[i]);
+    return {
+      id: String(1001+i).padStart(5,'0'),
+      ...s,
+      data: d.toISOString().split('T')[0],
+      comentarios: [
+        { autor:'Sistema', texto:'Ocorrência registrada.', data: d.toISOString() }
+      ],
+      anexos: []
+    };
+  });
+}
+
+// ════════════════════════════════════════════════
+//   AUTH
+// ════════════════════════════════════════════════
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (i===0 && tab==='login') || (i===1 && tab==='register')));
+  document.getElementById('loginForm').style.display = tab==='login' ? '' : 'none';
+  document.getElementById('registerForm').style.display = tab==='register' ? '' : 'none';
+}
+
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPassword').value;
+  const user = USERS.find(u => u.email === email && u.password === pass);
+  if (!user) {
+    showToast('error','Erro de login','E-mail ou senha incorretos.');
+    return;
+  }
+  currentUser = user;
+  startApp();
+}
+
+function doRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const transp = document.getElementById('regTransp').value;
+  const pass = document.getElementById('regPass').value;
+  if (!name || !email || !transp || !pass) {
+    showToast('error','Campos obrigatórios','Preencha todos os campos.'); return;
+  }
+  showLoading(true);
+  setTimeout(() => {
+    showLoading(false);
+    showToast('success','Conta criada!','Você pode fazer login agora.');
+    switchTab('login');
+  }, 1200);
+}
+
+function logout() {
+  if (!confirm('Deseja sair da plataforma?')) return;
+  currentUser = null;
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+function startApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').classList.add('visible');
+
+  // Populate user info
+  document.getElementById('userAvatar').textContent = currentUser.name.split(' ').map(n=>n[0]).join('').slice(0,2);
+  document.getElementById('userNameDisplay').textContent = currentUser.name;
+  document.getElementById('userRoleDisplay').textContent = currentUser.transportadora;
+  document.getElementById('topbarRole').textContent = currentUser.role === 'admin' ? '👑 Administrador' : '🚚 Transportadora';
+
+  // Show admin section
+  document.getElementById('adminSection').style.display = currentUser.role === 'admin' ? '' : 'none';
+
+  // Nova ocorrência - preencher transportadora
+  document.getElementById('novaTransp').value = currentUser.transportadora;
+
+  // Nova ocorrência - data hoje
+  document.getElementById('novaDataOco').value = new Date().toISOString().split('T')[0];
+
+  // Admin filter transportadoras
+  const sel = document.getElementById('adminFilterTransp');
+  sel.innerHTML = '<option value="">Todas transportadoras</option>';
+  TRANSPORTADORAS.forEach(t => sel.innerHTML += `<option>${t}</option>`);
+
+  navTo('dashboard', document.querySelector('.nav-item'));
+  renderAll();
+}
+
+// ════════════════════════════════════════════════
+//   NAVIGATION
+// ════════════════════════════════════════════════
+const TITLES = { dashboard:'Dashboard', ocorrencias:'Ocorrências', nova:'Nova ocorrência', admin:'Painel Admin' };
+
+function navTo(page, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+page)?.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (navEl) navEl.classList.add('active');
+  document.getElementById('topbarTitle').textContent = TITLES[page] || page;
+  if (page==='dashboard') renderDashboard();
+  if (page==='ocorrencias') renderOcorrencias();
+  if (page==='admin') renderAdmin();
+}
+
+// ════════════════════════════════════════════════
+//   RENDER
+// ════════════════════════════════════════════════
+function myOcorrencias() {
+  if (currentUser.role === 'admin') return ocorrencias;
+  return ocorrencias.filter(o => o.transportadora === currentUser.transportadora);
+}
+
+function renderAll() {
+  renderDashboard();
+  updateNavBadge();
+}
+
+function updateNavBadge() {
+  const open = myOcorrencias().filter(o => o.status === 'Aberto').length;
+  document.getElementById('navBadgeCount').textContent = open;
+}
+
+function renderDashboard() {
+  const list = myOcorrencias();
+  const total = list.length;
+  const abertos = list.filter(o=>o.status==='Aberto').length;
+  const analise = list.filter(o=>o.status==='Em análise').length;
+  const resolvidos = list.filter(o=>o.status==='Resolvido').length;
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi-card" style="--kpi-color:var(--suzano-green);--kpi-bg:var(--suzano-green-pale);">
+      <div class="kpi-icon">📦</div>
+      <div class="kpi-value">${total}</div>
+      <div class="kpi-label">Total de ocorrências</div>
+      <div class="kpi-change up">↑ +2 esta semana</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:var(--suzano-earth);--kpi-bg:var(--suzano-earth-light);">
+      <div class="kpi-icon">🔴</div>
+      <div class="kpi-value">${abertos}</div>
+      <div class="kpi-label">Em aberto</div>
+      <div class="kpi-change down">⚠️ Requer atenção</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:var(--suzano-teal);--kpi-bg:var(--suzano-teal-light);">
+      <div class="kpi-icon">🔵</div>
+      <div class="kpi-value">${analise}</div>
+      <div class="kpi-label">Em análise</div>
+      <div class="kpi-change">📊 Em andamento</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:#2ecc71;--kpi-bg:#e8f8f0;">
+      <div class="kpi-icon">✅</div>
+      <div class="kpi-value">${resolvidos}</div>
+      <div class="kpi-label">Resolvidas</div>
+      <div class="kpi-change up">↑ Bom desempenho</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:var(--suzano-orange);--kpi-bg:#fff3e0;">
+      <div class="kpi-icon">⏱️</div>
+      <div class="kpi-value">48h</div>
+      <div class="kpi-label">Tempo médio resolução</div>
+      <div class="kpi-change up">↓ -4h vs mês anterior</div>
+    </div>
+  `;
+
+  // Recent table
+  const recent = [...list].sort((a,b) => b.data.localeCompare(a.data)).slice(0,5);
+  const tbody = document.getElementById('recentTableBody');
+  if (!recent.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">Nenhuma ocorrência</div><div class="empty-desc">Registre a primeira ocorrência.</div></div></td></tr>`;
+  } else {
+    tbody.innerHTML = recent.map(o => `
+      <tr onclick="openDetail('${o.id}')">
+        <td class="col-id">#${o.id}</td>
+        <td class="col-pedido">${o.pedido}</td>
+        <td><span class="badge badge-${o.tipo.toLowerCase()}">${o.tipo}</span></td>
+        <td><span class="badge badge-${statusClass(o.status)}">${o.status}</span></td>
+        <td>${formatDate(o.data)}</td>
+        <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openDetail('${o.id}')">Ver →</button></td>
+      </tr>
+    `).join('');
+  }
+
+  renderCharts(list);
+}
+
+function renderCharts(list) {
+  // Line chart - last 7 days
+  const labels = [];
+  const vals = [];
+  for (let i=6; i>=0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate()-i);
+    const ds = d.toISOString().split('T')[0];
+    labels.push(d.toLocaleDateString('pt-BR',{weekday:'short'}));
+    vals.push(list.filter(o=>o.data===ds).length);
+  }
+
+  if (charts.line) charts.line.destroy();
+  charts.line = new Chart(document.getElementById('chartLine'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Ocorrências',
+        data: vals,
+        borderColor: '#1a6b3c',
+        backgroundColor: 'rgba(26,107,60,0.08)',
+        borderWidth: 2.5,
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: '#1a6b3c',
+        pointRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f3f4f6' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // Doughnut
+  const tipoCount = {};
+  TIPOS.forEach(t => tipoCount[t] = list.filter(o=>o.tipo===t).length);
+  if (charts.donut) charts.donut.destroy();
+  charts.donut = new Chart(document.getElementById('chartDoughnut'), {
+    type: 'doughnut',
+    data: {
+      labels: TIPOS,
+      datasets: [{
+        data: TIPOS.map(t=>tipoCount[t]),
+        backgroundColor: ['#e07b2a','#c0392b','#7b1fa2','#6b7280'],
+        borderWidth: 0,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position:'bottom', labels: { boxWidth: 12, padding: 16, font: { size: 12 } } } },
+      cutout: '65%'
+    }
+  });
+}
+
+function renderOcorrencias() {
+  const search = document.getElementById('searchInput')?.value.toLowerCase() || '';
+  const fStatus = document.getElementById('filterStatus')?.value || '';
+  const fTipo = document.getElementById('filterTipo')?.value || '';
+  const fData = document.getElementById('filterData')?.value || '';
+
+  let list = myOcorrencias().filter(o => {
+    if (search && !o.pedido.toLowerCase().includes(search)) return false;
+    if (fStatus && o.status !== fStatus) return false;
+    if (fTipo && o.tipo !== fTipo) return false;
+    if (fData && o.data !== fData) return false;
+    return true;
+  }).sort((a,b) => b.data.localeCompare(a.data));
+
+  const tbody = document.getElementById('ocorrenciasTableBody');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">Nenhuma ocorrência encontrada</div><div class="empty-desc">Tente ajustar os filtros ou registre uma nova ocorrência.</div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(o => `
+    <tr onclick="openDetail('${o.id}')">
+      <td class="col-id">#${o.id}</td>
+      <td class="col-pedido">${o.pedido}</td>
+      <td style="font-size:13px;">${o.transportadora}</td>
+      <td><span class="badge badge-${o.tipo.toLowerCase()}">${o.tipo}</span></td>
+      <td><span class="badge badge-${statusClass(o.status)}">${o.status}</span></td>
+      <td>${formatDate(o.data)}</td>
+      <td>
+        <div class="row-actions">
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openDetail('${o.id}')">Ver</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderAdmin() {
+  const search = document.getElementById('adminSearch')?.value.toLowerCase() || '';
+  const fTransp = document.getElementById('adminFilterTransp')?.value || '';
+  const fStatus = document.getElementById('adminFilterStatus')?.value || '';
+
+  let list = ocorrencias.filter(o => {
+    if (search && !o.pedido.toLowerCase().includes(search) && !o.transportadora.toLowerCase().includes(search)) return false;
+    if (fTransp && o.transportadora !== fTransp) return false;
+    if (fStatus && o.status !== fStatus) return false;
+    return true;
+  }).sort((a,b) => b.data.localeCompare(a.data));
+
+  // KPIs
+  document.getElementById('adminKpiGrid').innerHTML = `
+    <div class="kpi-card" style="--kpi-color:var(--suzano-green);--kpi-bg:var(--suzano-green-pale);">
+      <div class="kpi-icon">📦</div>
+      <div class="kpi-value">${ocorrencias.length}</div>
+      <div class="kpi-label">Total geral</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:var(--suzano-earth);--kpi-bg:var(--suzano-earth-light);">
+      <div class="kpi-icon">🚨</div>
+      <div class="kpi-value">${ocorrencias.filter(o=>o.status==='Aberto').length}</div>
+      <div class="kpi-label">Pendentes</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:#2ecc71;--kpi-bg:#e8f8f0;">
+      <div class="kpi-icon">✅</div>
+      <div class="kpi-value">${ocorrencias.filter(o=>o.status==='Resolvido').length}</div>
+      <div class="kpi-label">Resolvidas</div>
+    </div>
+  `;
+
+  const tbody = document.getElementById('adminTableBody');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--gray-400);">Nenhuma ocorrência encontrada.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(o => `
+    <tr onclick="openDetail('${o.id}')">
+      <td class="col-id">#${o.id}</td>
+      <td class="col-pedido">${o.pedido}</td>
+      <td style="font-size:13px;font-weight:500;">${o.transportadora}</td>
+      <td><span class="badge badge-${o.tipo.toLowerCase()}">${o.tipo}</span></td>
+      <td><span class="badge badge-${statusClass(o.status)}">${o.status}</span></td>
+      <td>${formatDate(o.data)}</td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openDetail('${o.id}')">Ver →</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ════════════════════════════════════════════════
+//   OCORRÊNCIA ACTIONS
+// ════════════════════════════════════════════════
+function registrarOcorrencia() {
+  const pedido = document.getElementById('novaPedido').value.trim();
+  const tipo = document.getElementById('novaTipo').value;
+  const desc = document.getElementById('novaDesc').value.trim();
+  const dataOco = document.getElementById('novaDataOco').value;
+
+  if (!pedido || !tipo || !desc) {
+    showToast('error','Campos obrigatórios','Preencha Pedido/NF, Tipo e Descrição.'); return;
+  }
+
+  const btn = document.getElementById('btnRegistrar');
+  btn.innerHTML = '<span class="spinner"></span> Registrando...';
+  btn.disabled = true;
+
+  showLoading(true);
+  setTimeout(() => {
+    const newId = String(1000 + ocorrencias.length + 1).padStart(5,'0');
+    const oco = {
+      id: newId,
+      pedido,
+      tipo,
+      desc,
+      data: dataOco || new Date().toISOString().split('T')[0],
+      status: 'Aberto',
+      transportadora: currentUser.transportadora,
+      userId: currentUser.id,
+      comentarios: [{ autor: currentUser.name, texto: 'Ocorrência registrada com sucesso.', data: new Date().toISOString() }],
+      anexos: uploadedFiles.map(f=>f.name)
+    };
+    ocorrencias.unshift(oco);
+    uploadedFiles = [];
+    document.getElementById('fileList').innerHTML = '';
+
+    // Reset form
+    document.getElementById('novaPedido').value = '';
+    document.getElementById('novaTipo').value = '';
+    document.getElementById('novaDesc').value = '';
+    document.getElementById('novaDataOco').value = new Date().toISOString().split('T')[0];
+
+    showLoading(false);
+    btn.innerHTML = '✅ Registrar ocorrência';
+    btn.disabled = false;
+
+    updateNavBadge();
+    showToast('success','Ocorrência registrada!',`ID #${newId} criado com sucesso. Nossa equipe irá analisar em breve.`);
+    setTimeout(() => navTo('ocorrencias', null), 800);
+  }, 1400);
+}
+
+function openDetail(id) {
+  const o = ocorrencias.find(x => x.id === id);
+  if (!o) return;
+  selectedOco = o;
+
+  document.getElementById('detailTitle').textContent = `Ocorrência #${o.id}`;
+  document.getElementById('detailSubtitle').textContent = `${o.pedido} · ${o.tipo} · ${o.transportadora}`;
+
+  document.getElementById('detailGrid').innerHTML = `
+    <div class="detail-item">
+      <div class="detail-label">Pedido / NF</div>
+      <div class="detail-value" style="font-size:16px;font-weight:700;">${o.pedido}</div>
+    </div>
+    <div class="detail-item">
+      <div class="detail-label">Status</div>
+      <div class="detail-value"><span class="badge badge-${statusClass(o.status)}">${o.status}</span></div>
+    </div>
+    <div class="detail-item">
+      <div class="detail-label">Tipo</div>
+      <div class="detail-value"><span class="badge badge-${o.tipo.toLowerCase()}">${o.tipo}</span></div>
+    </div>
+    <div class="detail-item">
+      <div class="detail-label">Data da ocorrência</div>
+      <div class="detail-value">${formatDate(o.data)}</div>
+    </div>
+    <div class="detail-item">
+      <div class="detail-label">Transportadora</div>
+      <div class="detail-value">${o.transportadora}</div>
+    </div>
+    <div class="detail-item">
+      <div class="detail-label">Anexos</div>
+      <div class="detail-value">${o.anexos.length ? o.anexos.join(', ') : 'Nenhum anexo'}</div>
+    </div>
+  `;
+
+  document.getElementById('detailDesc').textContent = o.desc;
+
+  // Timeline
+  document.getElementById('timelineContent').innerHTML = o.comentarios.map(c => `
+    <div class="timeline-item">
+      <div class="timeline-dot">💬</div>
+      <div class="timeline-content">
+        <div class="timeline-meta">${c.autor} · ${formatDateTime(c.data)}</div>
+        <div class="timeline-text">${c.texto}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Admin controls
+  const isAdmin = currentUser.role === 'admin';
+  document.getElementById('adminControls').style.display = isAdmin ? '' : 'none';
+  document.getElementById('btnUpdateStatus').style.display = isAdmin ? '' : 'none';
+  if (isAdmin) {
+    document.getElementById('newStatus').value = o.status;
+  }
+
+  document.getElementById('newComment').value = '';
+  document.getElementById('detailModal').style.display = '';
+}
+
+function closeDetailModal(e) {
+  if (e && e.target !== document.querySelector('#detailModal .modal-overlay')) return;
+  document.getElementById('detailModal').style.display = 'none';
+  selectedOco = null;
+}
+
+function saveComment() {
+  if (!selectedOco) return;
+  const txt = document.getElementById('newComment').value.trim();
+  if (!txt) { showToast('warning','Atenção','Digite um comentário antes de salvar.'); return; }
+
+  selectedOco.comentarios.push({ autor: currentUser.name, texto: txt, data: new Date().toISOString() });
+  document.getElementById('newComment').value = '';
+  openDetail(selectedOco.id); // re-render
+  showToast('success','Comentário adicionado','Histórico atualizado com sucesso.');
+}
+
+function updateStatus() {
+  if (!selectedOco || currentUser.role !== 'admin') return;
+  const newSt = document.getElementById('newStatus').value;
+  const oldSt = selectedOco.status;
+  if (newSt === oldSt) { showToast('warning','Sem alteração','O status já é ' + oldSt); return; }
+
+  selectedOco.status = newSt;
+  selectedOco.comentarios.push({
+    autor: currentUser.name,
+    texto: `Status alterado de "${oldSt}" para "${newSt}".`,
+    data: new Date().toISOString()
+  });
+  openDetail(selectedOco.id);
+  renderAll();
+  showToast('success','Status atualizado!',`Ocorrência movida para "${newSt}".`);
+}
+
+// ════════════════════════════════════════════════
+//   FILE UPLOAD
+// ════════════════════════════════════════════════
+function handleFileUpload(e) {
+  const files = Array.from(e.target.files);
+  uploadedFiles.push(...files);
+  const list = document.getElementById('fileList');
+  files.forEach(f => {
+    const tag = document.createElement('div');
+    tag.style.cssText = 'display:flex;align-items:center;gap:6px;background:var(--suzano-green-pale);padding:5px 10px;border-radius:6px;font-size:12px;color:var(--suzano-green);font-weight:600;';
+    tag.innerHTML = `📄 ${f.name} <button onclick="this.parentElement.remove()" style="border:none;background:none;cursor:pointer;color:var(--gray-400);font-size:14px;">✕</button>`;
+    list.appendChild(tag);
+  });
+}
+
+// ════════════════════════════════════════════════
+//   UTILITIES
+// ════════════════════════════════════════════════
+function statusClass(s) {
+  return { 'Aberto':'aberto', 'Em análise':'analise', 'Resolvido':'resolvido' }[s] || 'aberto';
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const [y,m,day] = d.split('-');
+  return `${day}/${m}/${y}`;
+}
+
+function formatDateTime(iso) {
+  const d = new Date(iso);
+  return d.toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+function showLoading(show) {
+  document.getElementById('loadingOverlay').style.display = show ? '' : 'none';
+}
+
+function showToast(type, title, msg) {
+  const icons = { success:'✅', error:'❌', warning:'⚠️', info:'ℹ️' };
+  const toast = document.createElement('div');
+  toast.className = `toast ${type==='error'?'error':type==='warning'?'warning':''}`;
+  toast.innerHTML = `
+    <div class="toast-icon">${icons[type]||'ℹ️'}</div>
+    <div class="toast-text">
+      <div class="toast-title">${title}</div>
+      ${msg ? `<div class="toast-msg">${msg}</div>` : ''}
+    </div>
+  `;
+  document.getElementById('toastContainer').appendChild(toast);
+  setTimeout(() => {
+    toast.style.animation = 'toastOut 0.3s ease forwards';
+    setTimeout(() => toast.remove(), 300);
+  }, 3500);
+}
+
+// ════════════════════════════════════════════════
+//   INIT
+// ════════════════════════════════════════════════
+seedData();
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.getElementById('detailModal').style.display = 'none';
+    selectedOco = null;
+  }
+});
+</script>
+</body>
+</html>
