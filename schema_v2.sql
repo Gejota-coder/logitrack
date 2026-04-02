@@ -1,4 +1,4 @@
--- ══════════════════════════════════════════════════════════════════
+- ══════════════════════════════════════════════════════════════════
 -- LogiTrack v2 — Suzano S.A.
 -- Schema completo: Pedidos + Tracking + Ocorrências
 -- Execute no SQL Editor: https://app.supabase.com → SQL Editor
