@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LogiTrack — Gestão Logística | Suzano</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --green: #1a6b3c;
+  --green-l: #2d8f55;
+  --green-pale: #e8f5ee;
+  --green-mid: #c8e6d4;
+  --earth: #8b6914;
+  --earth-l: #f5e9c8;
+  --teal: #0d4f6e;
+  --teal-l: #e0f0f8;
+  --orange: #e07b2a;
+  --red: #c0392b;
+  --red-l: #fde8e8;
+  --purple: #6d28d9;
+  --purple-l: #ede9fe;
+  --white: #ffffff;
+  --g50: #f9fafb;
+  --g100: #f3f4f6;
+  --g200: #e5e7eb;
+  --g300: #d1d5db;
+  --g400: #9ca3af;
+  --g500: #6b7280;
+  --g600: #4b5563;
+  --g700: #374151;
+  --g800: #1f2937;
+  --g900: #111827;
+  --sw: 260px;
+  --r: 12px;
+  --rsm: 8px;
+  --sh-sm: 0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --sh-md: 0 4px 16px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.04);
+  --sh-lg: 0 10px 40px rgba(0,0,0,.12),0 4px 16px rgba(0,0,0,.06);
+  --tr: all .2s cubic-bezier(.4,0,.2,1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--g50);color:var(--g800);min-height:100vh;font-size:14px;line-height:1.5;}
+
+/* ═══ TRACKING PUBLIC PAGE ══════════════════════════════ */
+#trackingPage {
+  min-height: 100vh;
+  background: linear-gradient(160deg, #0d1f14 0%, #1a3826 40%, #0d4f6e 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  position: relative;
+  overflow: hidden;
+}
+#trackingPage::before {
+  content:'';position:absolute;width:800px;height:800px;
+  background:radial-gradient(circle,rgba(26,107,60,.2) 0%,transparent 70%);
+  top:-200px;left:-200px;
+}
+#trackingPage::after {
+  content:'';position:absolute;width:600px;height:600px;
+  background:radial-gradient(circle,rgba(13,79,110,.2) 0%,transparent 70%);
+  bottom:-200px;right:-200px;
+}
+.track-hero { text-align:center; margin-bottom:40px; position:relative; z-index:1; }
+.track-logo { display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:20px; }
+.track-logo-mark {
+  width:56px;height:56px;background:rgba(255,255,255,.12);
+  border-radius:16px;display:flex;align-items:center;justify-content:center;
+  font-size:26px;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);
+}
+.track-logo h1 { font-size:32px;font-weight:700;color:white;letter-spacing:-1px; }
+.track-logo span { font-size:11px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:2px; }
+.track-subtitle { color:rgba(255,255,255,.6);font-size:15px; }
+
+.track-search-box {
+  background:rgba(255,255,255,.06);
+  backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:20px;
+  padding:32px;
+  width:100%;max-width:560px;
+  position:relative;z-index:1;
+}
+.track-search-box h2 { color:white;font-size:18px;font-weight:600;margin-bottom:6px; }
+.track-search-box p { color:rgba(255,255,255,.5);font-size:13px;margin-bottom:24px; }
+.track-input-wrap { display:flex;gap:10px; }
+.track-input {
+  flex:1;padding:13px 18px;
+  background:rgba(255,255,255,.1);
+  border:1.5px solid rgba(255,255,255,.15);
+  border-radius:10px;
+  color:white;font-family:inherit;font-size:14px;
+  outline:none;transition:var(--tr);
+}
+.track-input::placeholder{color:rgba(255,255,255,.35);}
+.track-input:focus{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.14);}
+.btn-track {
+  padding:13px 24px;background:var(--green);color:white;
+  border:none;border-radius:10px;font-family:inherit;font-size:14px;
+  font-weight:600;cursor:pointer;transition:var(--tr);white-space:nowrap;
+}
+.btn-track:hover{background:var(--green-l);transform:translateY(-1px);}
+
+.track-result {
+  width:100%;max-width:700px;margin-top:24px;
+  background:white;border-radius:20px;padding:0;
+  position:relative;z-index:1;
+  box-shadow:var(--sh-lg);
+  display:none;overflow:hidden;
+}
+.track-result.visible{display:block;animation:slideUp .4s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+.track-result-header {
+  padding:24px 28px;background:var(--g50);border-bottom:1px solid var(--g200);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.track-result-id { font-size:12px;color:var(--g500);font-weight:600;text-transform:uppercase;letter-spacing:1px; }
+.track-result-order { font-size:20px;font-weight:700;color:var(--g900);margin-top:2px; }
+.track-result-meta { text-align:right; }
+.track-result-carrier { font-size:13px;color:var(--g600); }
+.track-result-date { font-size:12px;color:var(--g400);margin-top:2px; }
+
+.track-progress { padding:28px; }
+.track-steps {
+  display:flex;align-items:center;gap:0;margin-bottom:32px;
+  position:relative;
+}
+.track-step {
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;
+  position:relative;
+}
+.track-step:not(:last-child)::after {
+  content:'';position:absolute;top:18px;left:50%;width:100%;height:3px;
+  background:var(--g200);z-index:0;
+}
+.track-step.done:not(:last-child)::after{background:var(--green);}
+.track-step.active:not(:last-child)::after{
+  background:linear-gradient(90deg,var(--green) 30%,var(--g200) 100%);
+}
+.step-dot {
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;position:relative;z-index:1;
+  background:var(--g200);color:var(--g400);border:3px solid var(--g200);
+  transition:all .3s;
+}
+.track-step.done .step-dot{background:var(--green);color:white;border-color:var(--green);}
+.track-step.active .step-dot{
+  background:white;color:var(--green);border-color:var(--green);
+  box-shadow:0 0 0 4px rgba(26,107,60,.15);
+  animation:pulse-dot 2s infinite;
+}
+@keyframes pulse-dot{0%,100%{box-shadow:0 0 0 4px rgba(26,107,60,.15);}50%{box-shadow:0 0 0 8px rgba(26,107,60,.08);}}
+.step-label { font-size:11px;font-weight:600;color:var(--g400);text-align:center;max-width:70px; }
+.track-step.done .step-label, .track-step.active .step-label { color:var(--g700); }
+
+.track-timeline { border-top:1px solid var(--g100);padding:20px 28px; }
+.track-timeline h3 { font-size:13px;font-weight:700;color:var(--g700);margin-bottom:16px; }
+.tl-item { display:flex;gap:14px;margin-bottom:16px; }
+.tl-item:last-child{margin-bottom:0;}
+.tl-dot {
+  width:32px;height:32px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+  background:var(--green-pale);
+}
+.tl-body { flex:1; }
+.tl-status { font-size:13px;font-weight:600;color:var(--g800); }
+.tl-loc { font-size:12px;color:var(--g500);margin-top:1px; }
+.tl-time { font-size:11px;color:var(--g400);margin-top:2px; }
+
+.track-login-links {
+  display:flex;gap:20px;margin-top:24px;position:relative;z-index:1;
+}
+.track-link-btn {
+  display:flex;align-items:center;gap:8px;
+  padding:10px 18px;border-radius:10px;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.12);
+  color:rgba(255,255,255,.7);font-family:inherit;
+  font-size:13px;font-weight:500;cursor:pointer;
+  transition:var(--tr);
+}
+.track-link-btn:hover{background:rgba(255,255,255,.14);color:white;}
+
+/* ═══ LOGIN ══════════════════════════════════════════ */
+#loginScreen {
+  min-height:100vh;display:flex;
+  background:linear-gradient(135deg,var(--green) 0%,var(--teal) 100%);
+  position:relative;overflow:hidden;display:none;
+}
+#loginScreen.visible{display:flex;}
+#loginScreen::before{content:'';position:absolute;width:600px;height:600px;background:rgba(255,255,255,.04);border-radius:50%;top:-200px;left:-200px;}
+#loginScreen::after{content:'';position:absolute;width:400px;height:400px;background:rgba(255,255,255,.03);border-radius:50%;bottom:-100px;right:-100px;}
+.login-left{flex:1;display:flex;flex-direction:column;justify-content:center;padding:60px;position:relative;z-index:1;}
+.login-logo{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+.logo-mark{width:48px;height:48px;background:rgba(255,255,255,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);}
+.login-logo .brand-name{font-size:28px;font-weight:700;color:white;letter-spacing:-.5px;}
+.login-logo .brand-sub{font-size:11px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:2px;font-weight:500;}
+.login-tagline{color:rgba(255,255,255,.8);font-size:15px;line-height:1.6;max-width:320px;margin-top:12px;}
+.login-features{margin-top:40px;display:flex;flex-direction:column;gap:16px;}
+.login-feat{display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.8);font-size:14px;}
+.login-feat-icon{width:36px;height:36px;background:rgba(255,255,255,.1);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.login-right{width:480px;background:white;display:flex;align-items:center;justify-content:center;padding:60px;}
+.login-form-wrap{width:100%;max-width:360px;}
+.login-form-wrap h2{font-size:24px;font-weight:700;color:var(--g900);margin-bottom:6px;}
+.login-form-wrap p{color:var(--g500);margin-bottom:28px;font-size:14px;}
+.auth-tabs{display:flex;gap:4px;background:var(--g100);border-radius:10px;padding:4px;margin-bottom:24px;}
+.auth-tab{flex:1;padding:8px;border:none;background:transparent;border-radius:8px;font-family:inherit;font-size:13px;font-weight:600;color:var(--g500);cursor:pointer;transition:var(--tr);}
+.auth-tab.active{background:white;color:var(--green);box-shadow:var(--sh-sm);}
+.track-public-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;padding:10px;border:1.5px dashed var(--g200);border-radius:8px;color:var(--g500);font-size:13px;cursor:pointer;transition:var(--tr);background:none;font-family:inherit;width:100%;}
+.track-public-btn:hover{border-color:var(--green);color:var(--green);background:var(--green-pale);}
+
+/* ═══ FORMS ══════════════════════════════════════════ */
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:13px;font-weight:600;color:var(--g700);margin-bottom:6px;}
+.form-control{width:100%;padding:10px 14px;border:1.5px solid var(--g200);border-radius:var(--rsm);font-family:inherit;font-size:14px;color:var(--g800);background:white;transition:var(--tr);outline:none;}
+.form-control:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(26,107,60,.1);}
+.form-control::placeholder{color:var(--g400);}
+select.form-control{cursor:pointer;}
+textarea.form-control{resize:vertical;min-height:100px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-hint{font-size:12px;color:var(--g400);margin-top:4px;}
+
+/* ═══ BUTTONS ════════════════════════════════════════ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:var(--rsm);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:var(--tr);white-space:nowrap;text-decoration:none;}
+.btn-primary{background:var(--green);color:white;}
+.btn-primary:hover{background:var(--green-l);transform:translateY(-1px);box-shadow:var(--sh-md);}
+.btn-secondary{background:white;color:var(--g700);border:1.5px solid var(--g200);}
+.btn-secondary:hover{background:var(--g50);border-color:var(--g300);}
+.btn-danger{background:var(--red);color:white;}
+.btn-danger:hover{opacity:.9;}
+.btn-ghost{background:transparent;color:var(--g600);padding:8px 12px;}
+.btn-ghost:hover{background:var(--g100);color:var(--g800);}
+.btn-teal{background:var(--teal);color:white;}
+.btn-teal:hover{opacity:.9;}
+.btn-sm{padding:6px 12px;font-size:13px;}
+.btn-lg{padding:13px 28px;font-size:15px;}
+.btn-full{width:100%;}
+.btn-icon{width:36px;height:36px;padding:0;border-radius:8px;}
+
+/* ═══ APP LAYOUT ══════════════════════════════════════ */
+#app{display:none;min-height:100vh;}
+#app.visible{display:flex;}
+.sidebar{width:var(--sw);background:white;border-right:1px solid var(--g200);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:var(--tr);}
+.sidebar-logo{padding:20px 20px 16px;border-bottom:1px solid var(--g100);display:flex;align-items:center;gap:12px;}
+.sidebar-logo-mark{width:38px;height:38px;background:var(--green);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;color:white;flex-shrink:0;}
+.sidebar-logo-text .name{font-size:16px;font-weight:700;color:var(--g900);line-height:1.2;}
+.sidebar-logo-text .tag{font-size:10px;color:var(--green);font-weight:600;text-transform:uppercase;letter-spacing:1.5px;}
+.sidebar-section{padding:16px 12px 8px;}
+.sidebar-section-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--g400);padding:0 8px;margin-bottom:6px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--rsm);color:var(--g600);font-weight:500;cursor:pointer;transition:var(--tr);font-size:13.5px;position:relative;border:none;background:none;width:100%;text-align:left;}
+.nav-item:hover{background:var(--green-pale);color:var(--green);}
+.nav-item.active{background:var(--green-pale);color:var(--green);font-weight:600;}
+.nav-item .icon{font-size:16px;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--green);color:white;font-size:10px;font-weight:700;padding:2px 6px;border-radius:20px;}
+.nav-badge.red{background:var(--red);}
+.sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid var(--g100);}
+.user-card{display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--rsm);cursor:pointer;transition:var(--tr);}
+.user-card:hover{background:var(--g50);}
+.user-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:white;flex-shrink:0;}
+.ua-green{background:var(--green);}
+.ua-teal{background:var(--teal);}
+.ua-purple{background:var(--purple);}
+.user-info .uname{font-size:13px;font-weight:600;color:var(--g800);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.user-info .urole{font-size:11px;color:var(--g500);}
+
+.main{margin-left:var(--sw);flex:1;min-height:100vh;display:flex;flex-direction:column;}
+.topbar{height:60px;background:white;border-bottom:1px solid var(--g200);display:flex;align-items:center;padding:0 28px;gap:16px;position:sticky;top:0;z-index:50;}
+.topbar-title{font-size:17px;font-weight:700;color:var(--g900);}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.notif-btn{position:relative;width:36px;height:36px;border:none;background:var(--g100);border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:var(--tr);}
+.notif-btn:hover{background:var(--g200);}
+.notif-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid white;}
+.role-badge{padding:5px 10px;border-radius:20px;font-size:12px;font-weight:600;}
+.role-badge.admin{background:var(--green-pale);color:var(--green);}
+.role-badge.transportadora{background:var(--teal-l);color:var(--teal);}
+.role-badge.cliente{background:var(--purple-l);color:var(--purple);}
+.content{flex:1;padding:28px;}
+
+/* ═══ PAGES ══════════════════════════════════════════ */
+.page{display:none;}
+.page.active{display:block;}
+
+/* ═══ KPI CARDS ══════════════════════════════════════ */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px;}
+.kpi-card{background:white;border-radius:var(--r);padding:20px;border:1px solid var(--g100);box-shadow:var(--sh-sm);transition:var(--tr);position:relative;overflow:hidden;}
+.kpi-card::before{content:'';position:absolute;top:0;right:0;width:60px;height:60px;background:var(--kpi-bg,var(--green-pale));border-radius:0 var(--r) 0 60px;opacity:.5;}
+.kpi-card:hover{transform:translateY(-2px);box-shadow:var(--sh-md);}
+.kpi-icon{font-size:22px;margin-bottom:12px;}
+.kpi-value{font-size:28px;font-weight:700;color:var(--kpi-color,var(--green));line-height:1;}
+.kpi-label{font-size:12px;color:var(--g500);margin-top:4px;font-weight:500;}
+.kpi-change{font-size:11px;margin-top:6px;font-weight:600;}
+.kpi-change.up{color:#16a34a;}
+.kpi-change.down{color:var(--red);}
+
+/* ═══ CARDS / SECTIONS ════════════════════════════════ */
+.card{background:white;border-radius:var(--r);border:1px solid var(--g100);box-shadow:var(--sh-sm);}
+.card-header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--g100);}
+.card-title{font-size:15px;font-weight:700;color:var(--g900);}
+.card-body{padding:20px;}
+.grid-2{display:grid;grid-template-columns:2fr 1fr;gap:20px;}
+.chart-wrap{height:220px;position:relative;}
+.section-title{font-size:17px;font-weight:700;color:var(--g900);margin-bottom:4px;}
+.section-sub{font-size:13px;color:var(--g500);margin-bottom:20px;}
+
+/* ═══ TABLE ══════════════════════════════════════════ */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead th{padding:11px 14px;font-size:12px;font-weight:700;color:var(--g500);text-transform:uppercase;letter-spacing:.5px;text-align:left;background:var(--g50);border-bottom:1px solid var(--g200);}
+tbody tr{border-bottom:1px solid var(--g100);cursor:pointer;transition:var(--tr);}
+tbody tr:hover{background:var(--g50);}
+tbody td{padding:12px 14px;font-size:13.5px;color:var(--g700);}
+.col-id{font-family:'DM Mono',monospace;font-size:12px;color:var(--g400);font-weight:500;}
+.col-pedido{font-weight:600;color:var(--g800);}
+
+/* ═══ BADGES ══════════════════════════════════════════ */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;}
+.badge-aberto{background:var(--earth-l);color:var(--earth);}
+.badge-analise{background:var(--teal-l);color:var(--teal);}
+.badge-resolvido{background:var(--green-pale);color:var(--green);}
+.badge-atraso, .badge-atraso-t{background:#fff3e0;color:var(--orange);}
+.badge-avaria{background:var(--red-l);color:var(--red);}
+.badge-extravio{background:var(--purple-l);color:var(--purple);}
+.badge-outros{background:var(--g100);color:var(--g600);}
+
+/* tracking status badges */
+.badge-criado{background:#f0f9ff;color:#0369a1;}
+.badge-preparacao{background:#fefce8;color:#a16207;}
+.badge-transporte{background:#fff3e0;color:var(--orange);}
+.badge-saiu{background:var(--purple-l);color:var(--purple);}
+.badge-entregue{background:var(--green-pale);color:var(--green);}
+.badge-atrasado{background:var(--red-l);color:var(--red);}
+
+/* ═══ FILTERS ════════════════════════════════════════ */
+.filters-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
+.search-wrap{position:relative;flex:1;min-width:200px;}
+.search-wrap input{width:100%;padding:9px 14px 9px 36px;border:1.5px solid var(--g200);border-radius:var(--rsm);font-family:inherit;font-size:13px;outline:none;transition:var(--tr);}
+.search-wrap input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(26,107,60,.1);}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--g400);}
+.filter-sel{padding:9px 12px;border:1.5px solid var(--g200);border-radius:var(--rsm);font-family:inherit;font-size:13px;color:var(--g700);outline:none;cursor:pointer;background:white;transition:var(--tr);}
+.filter-sel:focus{border-color:var(--green);}
+
+/* ═══ EMPTY STATE ════════════════════════════════════ */
+.empty-state{text-align:center;padding:48px 24px;color:var(--g400);}
+.empty-icon{font-size:40px;margin-bottom:12px;}
+.empty-title{font-size:15px;font-weight:600;color:var(--g600);margin-bottom:4px;}
+.empty-desc{font-size:13px;}
+
+/* ═══ MODAL ══════════════════════════════════════════ */
+.modal{position:fixed;inset:0;z-index:1000;display:none;}
+.modal.open{display:flex;align-items:center;justify-content:center;}
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);}
+.modal-box{background:white;border-radius:20px;width:680px;max-height:88vh;overflow:hidden;display:flex;flex-direction:column;position:relative;z-index:1;box-shadow:var(--sh-lg);}
+.modal-header{padding:20px 24px;border-bottom:1px solid var(--g100);display:flex;align-items:flex-start;gap:12px;}
+.modal-close{margin-left:auto;width:32px;height:32px;border:none;background:var(--g100);border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--tr);}
+.modal-close:hover{background:var(--g200);}
+.modal-body{flex:1;overflow-y:auto;padding:24px;}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--g100);display:flex;gap:10px;justify-content:flex-end;}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+.detail-item{background:var(--g50);border-radius:var(--rsm);padding:12px;}
+.detail-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--g400);margin-bottom:4px;}
+.detail-value{font-size:14px;font-weight:500;color:var(--g800);}
+
+/* ═══ TIMELINE ════════════════════════════════════════ */
+.timeline{border-top:1px solid var(--g100);padding-top:20px;margin-top:20px;}
+.timeline h4{font-size:13px;font-weight:700;color:var(--g700);margin-bottom:16px;}
+.tl-list{display:flex;flex-direction:column;gap:0;}
+.tl-entry{display:flex;gap:14px;position:relative;}
+.tl-entry:not(:last-child)::before{content:'';position:absolute;left:15px;top:32px;bottom:0;width:2px;background:var(--g200);}
+.tl-bubble{width:32px;height:32px;border-radius:50%;background:var(--green-pale);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;border:2px solid white;box-shadow:0 0 0 2px var(--green-pale);}
+.tl-body{flex:1;padding-bottom:16px;}
+.tl-meta{font-size:12px;color:var(--g500);margin-bottom:3px;}
+.tl-text{font-size:13.5px;color:var(--g800);}
+
+/* ═══ PEDIDO TRACKING CARDS ══════════════════════════ */
+.pedido-card{background:white;border-radius:var(--r);border:1px solid var(--g100);box-shadow:var(--sh-sm);padding:0;overflow:hidden;cursor:pointer;transition:var(--tr);}
+.pedido-card:hover{transform:translateY(-2px);box-shadow:var(--sh-md);}
+.pedido-card-top{padding:16px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--g100);}
+.pedido-card-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.pedido-card-info{flex:1;}
+.pedido-card-code{font-family:'DM Mono',monospace;font-size:12px;color:var(--g500);font-weight:500;}
+.pedido-card-name{font-size:15px;font-weight:700;color:var(--g900);}
+.pedido-card-body{padding:14px 18px;}
+.pedido-mini-steps{display:flex;gap:4px;align-items:center;margin-top:10px;}
+.mini-step{flex:1;height:4px;border-radius:4px;background:var(--g200);}
+.mini-step.done{background:var(--green);}
+.mini-step.active{background:var(--orange);animation:mini-pulse 1.5s infinite;}
+@keyframes mini-pulse{0%,100%{opacity:1;}50%{opacity:.6;}}
+.pedidos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;}
+
+/* ═══ STATUS UPDATE FORM ══════════════════════════════ */
+.update-form{background:var(--g50);border-radius:var(--r);padding:20px;border:1px solid var(--g200);}
+.update-form h4{font-size:14px;font-weight:700;color:var(--g700);margin-bottom:16px;}
+
+/* ═══ SLA INDICATOR ══════════════════════════════════ */
+.sla-bar{margin-top:8px;}
+.sla-label{display:flex;justify-content:space-between;font-size:11px;color:var(--g500);margin-bottom:4px;}
+.sla-track{height:6px;background:var(--g200);border-radius:4px;overflow:hidden;}
+.sla-fill{height:100%;border-radius:4px;transition:width .6s;}
+.sla-ok{background:var(--green);}
+.sla-warn{background:var(--orange);}
+.sla-over{background:var(--red);}
+
+/* ═══ UPLOAD AREA ════════════════════════════════════ */
+.upload-area{border:2px dashed var(--g200);border-radius:var(--r);padding:24px;text-align:center;transition:var(--tr);cursor:pointer;}
+.upload-area:hover,.upload-area.drag{border-color:var(--green);background:var(--green-pale);}
+.upload-area .upload-icon{font-size:28px;margin-bottom:8px;}
+.upload-area p{font-size:13px;color:var(--g500);}
+.upload-area span{font-size:12px;color:var(--g400);}
+.file-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.file-tag{display:inline-flex;align-items:center;gap:6px;background:var(--green-pale);padding:5px 10px;border-radius:6px;font-size:12px;color:var(--green);font-weight:600;}
+.file-tag button{border:none;background:none;cursor:pointer;color:var(--g400);font-size:14px;line-height:1;}
+
+/* ═══ TOAST ══════════════════════════════════════════ */
+#toastContainer{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px;pointer-events:none;}
+.toast{display:flex;align-items:flex-start;gap:12px;background:white;border-radius:12px;padding:14px 16px;min-width:300px;max-width:380px;box-shadow:0 8px 30px rgba(0,0,0,.15);border:1px solid var(--g100);animation:toastIn .3s ease;pointer-events:all;}
+.toast.error{border-left:4px solid var(--red);}
+.toast.warning{border-left:4px solid var(--orange);}
+.toast-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.toast-title{font-size:13px;font-weight:700;color:var(--g800);}
+.toast-msg{font-size:12px;color:var(--g500);margin-top:2px;}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+@keyframes toastOut{to{opacity:0;transform:translateX(20px);}}
+
+/* ═══ LOADING ════════════════════════════════════════ */
+#loadingOverlay{position:fixed;inset:0;z-index:9998;background:rgba(255,255,255,.85);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;}
+#loadingOverlay.show{display:flex;}
+.spinner-ring{width:42px;height:42px;border-radius:50%;border:3px solid var(--g200);border-top-color:var(--green);animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ═══ ROW ACTIONS ════════════════════════════════════ */
+.row-actions{display:flex;gap:4px;opacity:0;transition:var(--tr);}
+tbody tr:hover .row-actions{opacity:1;}
+
+/* ═══ RESPONSIVE ══════════════════════════════════════ */
+@media(max-width:900px){
+  .login-left{display:none;}
+  .login-right{width:100%;}
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .grid-2{grid-template-columns:1fr;}
+  .form-row{grid-template-columns:1fr;}
+  .track-login-links{flex-direction:column;align-items:stretch;}
+  .kpi-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- TRACKING PUBLIC PAGE                               -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div id="trackingPage">
+  <div class="track-hero">
+    <div class="track-logo">
+      <div class="track-logo-mark">🚛</div>
+      <div>
+        <h1>LogiTrack</h1>
+        <span>Suzano S.A. — Rastreamento</span>
+      </div>
+    </div>
+    <p class="track-subtitle">Acompanhe sua entrega em tempo real</p>
+  </div>
+
+  <div class="track-search-box">
+    <h2>Rastrear pedido</h2>
+    <p>Insira o código de rastreio ou número do pedido</p>
+    <div class="track-input-wrap">
+      <input type="text" id="trackCodeInput" class="track-input" placeholder="Ex: LT-2024-00142 ou NF-45123" maxlength="40">
+      <button class="btn-track" onclick="rastrearPedido()">🔍 Rastrear</button>
+    </div>
+  </div>
+
+  <div class="track-result" id="trackResult">
+    <div class="track-result-header">
+      <div>
+        <div class="track-result-id" id="trResultId">—</div>
+        <div class="track-result-order" id="trResultOrder">—</div>
+      </div>
+      <div class="track-result-meta">
+        <div class="track-result-carrier" id="trResultCarrier">—</div>
+        <div class="track-result-date" id="trResultDate">—</div>
+        <div style="margin-top:6px;" id="trResultBadge"></div>
+      </div>
+    </div>
+
+    <div class="track-progress">
+      <div class="track-steps" id="trackSteps">
+        <!-- rendered by JS -->
+      </div>
+      <div class="sla-bar" id="trSlaBar"></div>
+    </div>
+
+    <div class="track-timeline">
+      <h3>Histórico de eventos</h3>
+      <div id="trTimeline"></div>
+    </div>
+  </div>
+
+  <div class="track-login-links">
+    <button class="track-link-btn" onclick="goLogin('cliente')">👤 Área do Cliente</button>
+    <button class="track-link-btn" onclick="goLogin('transportadora')">🚚 Área da Transportadora</button>
+    <button class="track-link-btn" onclick="goLogin('admin')">🛡️ Administração</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- LOGIN                                              -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div id="loginScreen">
+  <div class="login-left">
+    <div class="login-logo">
+      <div class="logo-mark">🚛</div>
+      <div>
+        <div class="brand-name">LogiTrack</div>
+        <div class="brand-sub">Suzano S.A.</div>
+      </div>
+    </div>
+    <p class="login-tagline">Plataforma completa de gestão logística. Rastreie, gerencie e otimize suas operações de entrega.</p>
+    <div class="login-features">
+      <div class="login-feat"><div class="login-feat-icon">📍</div>Rastreamento em tempo real de pedidos</div>
+      <div class="login-feat"><div class="login-feat-icon">📊</div>Dashboard com KPIs e análise de SLA</div>
+      <div class="login-feat"><div class="login-feat-icon">🔔</div>Notificações automáticas de status</div>
+      <div class="login-feat"><div class="login-feat-icon">📋</div>Gestão completa de ocorrências</div>
+    </div>
+  </div>
+  <div class="login-right">
+    <div class="login-form-wrap">
+      <h2 id="loginTitle">Entrar</h2>
+      <p id="loginSub">Acesse sua conta LogiTrack</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('login',this)">Entrar</button>
+        <button class="auth-tab" onclick="switchTab('register',this)">Cadastrar</button>
+      </div>
+      <div id="loginForm">
+        <div class="form-group">
+          <label>E-mail</label>
+          <input type="email" id="loginEmail" class="form-control" placeholder="seu@email.com" value="admin@suzano.com.br">
+        </div>
+        <div class="form-group">
+          <label>Senha</label>
+          <input type="password" id="loginPass" class="form-control" placeholder="••••••••" value="senha123">
+        </div>
+        <button class="btn btn-primary btn-full btn-lg" onclick="doLogin()" style="margin-top:8px;">Entrar →</button>
+        <button class="track-public-btn" onclick="showTrackingPage()">🔍 Rastrear pedido sem login</button>
+      </div>
+      <div id="registerForm" style="display:none;">
+        <div class="form-group"><label>Nome completo</label><input type="text" id="regName" class="form-control" placeholder="Seu nome"></div>
+        <div class="form-group"><label>E-mail</label><input type="email" id="regEmail" class="form-control" placeholder="seu@email.com"></div>
+        <div class="form-group">
+          <label>Tipo de conta</label>
+          <select id="regRole" class="form-control">
+            <option value="cliente">Cliente</option>
+            <option value="transportadora">Transportadora</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Senha</label><input type="password" id="regPass" class="form-control" placeholder="Mínimo 6 caracteres"></div>
+        <button class="btn btn-primary btn-full btn-lg" onclick="doRegister()" style="margin-top:8px;">Criar conta →</button>
+      </div>
+      <div style="margin-top:20px;padding:14px;background:var(--g50);border-radius:8px;font-size:12px;color:var(--g500);">
+        <strong style="color:var(--g700);">Demo:</strong>
+        admin@suzano.com.br / trans@logistica.com / cliente@empresa.com (senha: senha123)
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- APP                                                -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-mark">🚛</div>
+      <div class="sidebar-logo-text">
+        <div class="name">LogiTrack</div>
+        <div class="tag">Suzano S.A.</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section" id="navMain">
+      <div class="sidebar-section-label">Principal</div>
+      <button class="nav-item" onclick="navTo('dashboard',this)">
+        <span class="icon">📊</span> Dashboard
+      </button>
+      <button class="nav-item" id="navPedidos" onclick="navTo('pedidos',this)">
+        <span class="icon">📦</span> Pedidos
+        <span class="nav-badge" id="navBadgePedidos">0</span>
+      </button>
+      <button class="nav-item" id="navOcorrencias" onclick="navTo('ocorrencias',this)">
+        <span class="icon">⚠️</span> Ocorrências
+        <span class="nav-badge red" id="navBadgeOco">0</span>
+      </button>
+    </div>
+
+    <div class="sidebar-section" id="navTranspSection" style="display:none;">
+      <div class="sidebar-section-label">Transportadora</div>
+      <button class="nav-item" onclick="navTo('updateStatus',this)">
+        <span class="icon">🔄</span> Atualizar Status
+      </button>
+    </div>
+
+    <div class="sidebar-section" id="navAdminSection" style="display:none;">
+      <div class="sidebar-section-label">Administração</div>
+      <button class="nav-item" onclick="navTo('novoPedido',this)">
+        <span class="icon">➕</span> Novo Pedido
+      </button>
+      <button class="nav-item" onclick="navTo('novaOco',this)">
+        <span class="icon">📝</span> Nova Ocorrência
+      </button>
+      <button class="nav-item" onclick="navTo('admin',this)">
+        <span class="icon">🛡️</span> Painel Admin
+      </button>
+    </div>
+
+    <div class="sidebar-section" id="navClienteSection" style="display:none;">
+      <div class="sidebar-section-label">Minha conta</div>
+      <button class="nav-item" onclick="navTo('meusPedidos',this)">
+        <span class="icon">📋</span> Meus Pedidos
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-card" onclick="doLogout()">
+        <div class="user-avatar ua-green" id="userAvatar">A</div>
+        <div class="user-info">
+          <div class="uname" id="userNameDisplay">—</div>
+          <div class="urole" id="userRoleDisplay">—</div>
+        </div>
+        <span style="font-size:14px;color:var(--g400);">→</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <span class="topbar-title" id="topbarTitle">Dashboard</span>
+      <div class="topbar-right">
+        <span class="role-badge" id="topbarRole">—</span>
+        <button class="notif-btn" onclick="showToast('info','Notificações','Você tem 3 atualizações de pedidos não lidas.')">
+          🔔<span class="notif-dot"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ═══ DASHBOARD ═══════════════════════════════ -->
+      <div class="page" id="page-dashboard">
+        <div class="section-title">Visão Geral</div>
+        <div class="section-sub" id="dashSubtitle">Acompanhe os indicadores da operação</div>
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">📈 Volume de entregas (7 dias)</span>
+            </div>
+            <div class="card-body"><div class="chart-wrap"><canvas id="chartLine"></canvas></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">🥧 Status dos pedidos</span></div>
+            <div class="card-body"><div class="chart-wrap"><canvas id="chartDoughnut"></canvas></div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header">
+            <span class="card-title">📋 Pedidos recentes</span>
+            <button class="btn btn-secondary btn-sm" onclick="navTo('pedidos',null)">Ver todos →</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Código</th><th>Destinatário</th><th>Transportadora</th><th>Status</th><th>SLA</th><th>Data</th><th></th></tr></thead>
+              <tbody id="recentTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PEDIDOS ═════════════════════════════════ -->
+      <div class="page" id="page-pedidos">
+        <div class="section-title">Pedidos</div>
+        <div class="section-sub">Todos os pedidos em andamento e entregues</div>
+        <div class="filters-bar">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="pedidoSearch" placeholder="Buscar por código, destinatário..." oninput="renderPedidos()">
+          </div>
+          <select class="filter-sel" id="pedidoFilterStatus" onchange="renderPedidos()">
+            <option value="">Todos os status</option>
+            <option>Pedido criado</option>
+            <option>Em preparação</option>
+            <option>Em transporte</option>
+            <option>Saiu para entrega</option>
+            <option>Entregue</option>
+          </select>
+          <select class="filter-sel" id="pedidoFilterTransp" onchange="renderPedidos()">
+            <option value="">Todas as transportadoras</option>
+          </select>
+          <select class="filter-sel" id="pedidoFilterSla" onchange="renderPedidos()">
+            <option value="">SLA: todos</option>
+            <option value="ok">No prazo</option>
+            <option value="warn">Atenção</option>
+            <option value="over">Atrasado</option>
+          </select>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Código</th><th>Destinatário</th><th>Transportadora</th><th>Status</th><th>SLA</th><th>Criado em</th><th></th></tr></thead>
+              <tbody id="pedidosTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ MEUS PEDIDOS (cliente) ═════════════════ -->
+      <div class="page" id="page-meusPedidos">
+        <div class="section-title">Meus Pedidos</div>
+        <div class="section-sub">Acompanhe o status das suas entregas</div>
+        <div class="pedidos-grid" id="meusPedidosGrid"></div>
+      </div>
+
+      <!-- ═══ OCORRÊNCIAS ═════════════════════════════ -->
+      <div class="page" id="page-ocorrencias">
+        <div class="section-title">Ocorrências Logísticas</div>
+        <div class="section-sub">Registros de atrasos, avarias, extravios e outros problemas</div>
+        <div class="filters-bar">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="Buscar por pedido..." oninput="renderOcorrencias()">
+          </div>
+          <select class="filter-sel" id="filterStatus" onchange="renderOcorrencias()">
+            <option value="">Todos os status</option>
+            <option>Aberto</option><option>Em análise</option><option>Resolvido</option>
+          </select>
+          <select class="filter-sel" id="filterTipo" onchange="renderOcorrencias()">
+            <option value="">Todos os tipos</option>
+            <option>Atraso</option><option>Avaria</option><option>Extravio</option><option>Outros</option>
+          </select>
+          <input type="date" class="filter-sel" id="filterData" onchange="renderOcorrencias()">
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Pedido/NF</th><th>Transportadora</th><th>Tipo</th><th>Status</th><th>Data</th><th></th></tr></thead>
+              <tbody id="ocorrenciasTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ NOVA OCORRÊNCIA ══════════════════════════ -->
+      <div class="page" id="page-novaOco">
+        <div class="section-title">Registrar Ocorrência</div>
+        <div class="section-sub">Informe os detalhes do problema logístico</div>
+        <div class="card" style="max-width:680px;">
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Pedido / NF *</label>
+                <input type="text" id="novaPedido" class="form-control" placeholder="Ex: NF-45123">
+              </div>
+              <div class="form-group">
+                <label>Transportadora</label>
+                <input type="text" id="novaTransp" class="form-control" readonly>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Tipo de ocorrência *</label>
+                <select id="novaTipo" class="form-control">
+                  <option value="">Selecione...</option>
+                  <option>Atraso</option><option>Avaria</option><option>Extravio</option><option>Outros</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Data da ocorrência</label>
+                <input type="date" id="novaDataOco" class="form-control">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Descrição detalhada *</label>
+              <textarea id="novaDesc" class="form-control" placeholder="Descreva o problema com detalhes..."></textarea>
+            </div>
+            <div class="form-group">
+              <label>Anexos (fotos, documentos)</label>
+              <div class="upload-area" onclick="document.getElementById('fileInput').click()" id="uploadArea">
+                <div class="upload-icon">📎</div>
+                <p>Clique para adicionar arquivos</p>
+                <span>PDF, JPG, PNG até 10MB</span>
+              </div>
+              <input type="file" id="fileInput" multiple style="display:none;" onchange="handleFileUpload(event)">
+              <div class="file-list" id="fileList"></div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:8px;">
+              <button class="btn btn-primary" id="btnRegistrar" onclick="registrarOcorrencia()">✅ Registrar ocorrência</button>
+              <button class="btn btn-secondary" onclick="navTo('ocorrencias',null)">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ NOVO PEDIDO (admin) ══════════════════════ -->
+      <div class="page" id="page-novoPedido">
+        <div class="section-title">Criar Novo Pedido</div>
+        <div class="section-sub">Cadastre um pedido e atribua à transportadora</div>
+        <div class="card" style="max-width:680px;">
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Destinatário *</label>
+                <input type="text" id="npDestinatario" class="form-control" placeholder="Nome do cliente/empresa">
+              </div>
+              <div class="form-group">
+                <label>Nota Fiscal / Pedido *</label>
+                <input type="text" id="npNF" class="form-control" placeholder="NF-XXXXX">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Transportadora *</label>
+                <select id="npTransp" class="form-control">
+                  <option value="">Selecione...</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Prazo de entrega</label>
+                <input type="date" id="npPrazo" class="form-control">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Endereço de entrega</label>
+                <input type="text" id="npEndereco" class="form-control" placeholder="Rua, número, cidade">
+              </div>
+              <div class="form-group">
+                <label>Peso (kg)</label>
+                <input type="number" id="npPeso" class="form-control" placeholder="0.00" step="0.01">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Observações</label>
+              <textarea id="npObs" class="form-control" style="min-height:80px;" placeholder="Instruções especiais de entrega..."></textarea>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:8px;">
+              <button class="btn btn-primary" onclick="criarPedido()">📦 Criar pedido</button>
+              <button class="btn btn-secondary" onclick="navTo('pedidos',null)">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ ATUALIZAR STATUS (transportadora) ════════ -->
+      <div class="page" id="page-updateStatus">
+        <div class="section-title">Atualizar Status de Entrega</div>
+        <div class="section-sub">Registre eventos e atualizações dos pedidos atribuídos</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px;">
+          <div class="card">
+            <div class="card-header"><span class="card-title">📦 Pedidos atribuídos</span></div>
+            <div style="max-height:500px;overflow-y:auto;" id="transpPedidosList"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">🔄 Registrar atualização</span></div>
+            <div class="card-body">
+              <div class="form-group">
+                <label>Pedido selecionado</label>
+                <input type="text" id="updatePedidoInfo" class="form-control" readonly placeholder="Selecione um pedido...">
+              </div>
+              <div class="form-group">
+                <label>Novo status *</label>
+                <select id="updateNovoStatus" class="form-control">
+                  <option value="">Selecione...</option>
+                  <option>Em preparação</option>
+                  <option>Em transporte</option>
+                  <option>Saiu para entrega</option>
+                  <option>Entregue</option>
+                  <option>Tentativa de entrega</option>
+                  <option>Aguardando retirada</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Localização atual</label>
+                <input type="text" id="updateLocalizacao" class="form-control" placeholder="Ex: Triagem SP, Hub Campinas...">
+              </div>
+              <div class="form-group">
+                <label>Observação</label>
+                <textarea id="updateObs" class="form-control" style="min-height:80px;" placeholder="Detalhes sobre o evento..."></textarea>
+              </div>
+              <div class="form-group">
+                <label>Comprovante (opcional)</label>
+                <div class="upload-area" onclick="document.getElementById('comprovanteInput').click()" style="padding:16px;">
+                  <p>📷 Adicionar foto/comprovante</p>
+                </div>
+                <input type="file" id="comprovanteInput" accept="image/*,.pdf" style="display:none;" onchange="handleComprovanteUpload(event)">
+                <div id="comprovanteInfo" style="margin-top:8px;font-size:12px;color:var(--green);"></div>
+              </div>
+              <button class="btn btn-primary btn-full" id="btnUpdateStatus" onclick="salvarAtualizacaoStatus()">✅ Salvar atualização</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ ADMIN ════════════════════════════════════ -->
+      <div class="page" id="page-admin">
+        <div class="section-title">Painel Administrativo</div>
+        <div class="section-sub">Visão completa da operação logística</div>
+
+        <div class="kpi-grid" id="adminKpiGrid"></div>
+
+        <div class="grid-2" style="margin-top:0;">
+          <div class="card">
+            <div class="card-header"><span class="card-title">📊 Performance por transportadora</span></div>
+            <div class="card-body"><div class="chart-wrap"><canvas id="chartAdmin"></canvas></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">⏱️ SLA — Entregas no prazo</span></div>
+            <div class="card-body">
+              <div id="slaByTransp"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header">
+            <span class="card-title">🚛 Todos os pedidos</span>
+            <div style="display:flex;gap:8px;">
+              <select class="filter-sel" id="adminFilterStatus" onchange="renderAdmin()">
+                <option value="">Todos os status</option>
+                <option>Pedido criado</option><option>Em preparação</option>
+                <option>Em transporte</option><option>Saiu para entrega</option>
+                <option>Entregue</option>
+              </select>
+              <select class="filter-sel" id="adminFilterTransp" onchange="renderAdmin()">
+                <option value="">Todas transportadoras</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Código</th><th>Destinatário</th><th>Transportadora</th><th>Status</th><th>SLA</th><th>Prazo</th><th>Ações</th></tr></thead>
+              <tbody id="adminTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- MODAL: DETALHE PEDIDO                              -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="modal" id="pedidoModal">
+  <div class="modal-overlay" onclick="closeModal('pedidoModal')"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <div style="font-size:12px;color:var(--g500);font-weight:600;text-transform:uppercase;letter-spacing:1px;" id="pmCode">—</div>
+        <div style="font-size:18px;font-weight:700;color:var(--g900);" id="pmDestinatario">—</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('pedidoModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-grid" id="pedidoDetailGrid"></div>
+
+      <!-- Steps visual -->
+      <div class="card" style="background:var(--g50);border-color:var(--g200);margin-bottom:20px;">
+        <div class="card-body" style="padding:16px;">
+          <div class="track-steps" id="modalTrackSteps" style="max-width:100%;"></div>
+        </div>
+      </div>
+
+      <!-- Admin: atribuir transportadora / mudar status -->
+      <div id="pmAdminControls" style="display:none;margin-bottom:20px;">
+        <div class="update-form">
+          <h4>⚙️ Ações administrativas</h4>
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Transportadora</label>
+              <select id="pmSelectTransp" class="form-control">
+                <option value="">Sem transportadora</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Status</label>
+              <select id="pmSelectStatus" class="form-control">
+                <option>Pedido criado</option>
+                <option>Em preparação</option>
+                <option>Em transporte</option>
+                <option>Saiu para entrega</option>
+                <option>Entregue</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm" style="margin-top:12px;" onclick="salvarAlteracoesAdmin()">Salvar alterações</button>
+        </div>
+      </div>
+
+      <div class="timeline">
+        <h4>📋 Histórico de eventos</h4>
+        <div class="tl-list" id="pedidoTimeline"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- MODAL: DETALHE OCORRÊNCIA                          -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="modal" id="detailModal">
+  <div class="modal-overlay" onclick="closeModal('detailModal')"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <div style="font-size:12px;color:var(--g500);font-weight:600;text-transform:uppercase;letter-spacing:1px;" id="detailTitle">—</div>
+        <div style="font-size:15px;color:var(--g600);" id="detailSubtitle">—</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-grid" id="detailGrid"></div>
+      <div style="background:var(--g50);border-radius:var(--rsm);padding:14px;margin-bottom:20px;font-size:13.5px;color:var(--g700);line-height:1.6;" id="detailDesc"></div>
+      <div id="adminControls" style="display:none;margin-bottom:20px;">
+        <div class="update-form">
+          <h4>⚙️ Alterar status</h4>
+          <div style="display:flex;gap:10px;align-items:flex-end;">
+            <div style="flex:1;">
+              <select id="newStatus" class="form-control">
+                <option>Aberto</option><option>Em análise</option><option>Resolvido</option>
+              </select>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btnUpdateStatus" onclick="updateStatus()">Salvar</button>
+          </div>
+        </div>
+      </div>
+      <div class="timeline">
+        <h4>💬 Histórico & Comentários</h4>
+        <div class="tl-list" id="timelineContent"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <textarea id="newComment" class="form-control" style="flex:1;min-height:38px;resize:none;" placeholder="Adicionar comentário..."></textarea>
+      <button class="btn btn-primary btn-sm" onclick="saveComment()">Enviar</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING + TOAST -->
+<div id="loadingOverlay"><div class="spinner-ring"></div><span style="font-size:14px;color:var(--g500);">Processando...</span></div>
+<div id="toastContainer"></div>
+
+<script>
+// ════════════════════════════════════════════════════════
+//   DATA
+// ════════════════════════════════════════════════════════
+const TRANSPORTADORAS = [
+  'Rápido Transportes Ltda.',
+  'TransBrasil Logística',
+  'Sul Express Cargas',
+  'Norte Logística S.A.'
+];
+
+const STEP_LABELS = ['Pedido criado','Em preparação','Em transporte','Saiu para entrega','Entregue'];
+const STEP_ICONS  = ['📋','⚙️','🚛','🏃','✅'];
+
+const USERS = [
+  { id:'u1', email:'admin@suzano.com.br',    pass:'senha123', nome:'Ana Administrativa',   role:'admin',          transportadora:null, avatar:'ua-green' },
+  { id:'u2', email:'trans@logistica.com',     pass:'senha123', nome:'Carlos Rápido',        role:'transportadora', transportadora:'Rápido Transportes Ltda.', avatar:'ua-teal' },
+  { id:'u3', email:'transnorte@norte.com',    pass:'senha123', nome:'Diana Norte',          role:'transportadora', transportadora:'Norte Logística S.A.', avatar:'ua-teal' },
+  { id:'u4', email:'cliente@empresa.com',     pass:'senha123', nome:'Pedro Cliente',        role:'cliente',        transportadora:null, clienteId:'cli1', avatar:'ua-purple' },
+];
+
+// Pedidos com tracking completo
+let pedidos = [
+  {
+    id:'p1', codigo:'LT-2024-00142', nf:'NF-45123',
+    destinatario:'Empresa Alpha Ltda.', clienteId:'cli1',
+    transportadora:'Rápido Transportes Ltda.',
+    status:'Em transporte',
+    endereco:'Av. Paulista, 1500 - São Paulo/SP',
+    prazo: daysFromNow(2), peso:15.5, obs:'Frágil',
+    criadoEm: daysAgo(5),
+    eventos:[
+      { status:'Pedido criado',     loc:'Centro de distribuição SP', obs:'Pedido gerado pelo sistema', ts: daysAgo(5), icon:'📋' },
+      { status:'Em preparação',     loc:'Armazém Suzano',            obs:'Separação e embalagem concluída', ts: daysAgo(4), icon:'⚙️' },
+      { status:'Em transporte',     loc:'Triagem SP - Hub Central',  obs:'Carga coletada e em rota', ts: daysAgo(2), icon:'🚛' },
+    ]
+  },
+  {
+    id:'p2', codigo:'LT-2024-00143', nf:'NF-45124',
+    destinatario:'Beta Comércio S.A.', clienteId:'cli2',
+    transportadora:'TransBrasil Logística',
+    status:'Saiu para entrega',
+    endereco:'Rua das Flores, 200 - Campinas/SP',
+    prazo: daysFromNow(0), peso:8.2, obs:'',
+    criadoEm: daysAgo(6),
+    eventos:[
+      { status:'Pedido criado',     loc:'Centro de distribuição SP', obs:'Pedido cadastrado', ts: daysAgo(6), icon:'📋' },
+      { status:'Em preparação',     loc:'Armazém Suzano',            obs:'Separado e embalado', ts: daysAgo(5), icon:'⚙️' },
+      { status:'Em transporte',     loc:'Triagem Campinas',          obs:'Em trânsito para cidade destino', ts: daysAgo(3), icon:'🚛' },
+      { status:'Saiu para entrega', loc:'Base TransBrasil - Campinas', obs:'Saiu para entrega com motorista João Silva', ts: daysAgo(0)+'T08:30', icon:'🏃' },
+    ]
+  },
+  {
+    id:'p3', codigo:'LT-2024-00139', nf:'NF-45120',
+    destinatario:'Gamma Industria', clienteId:'cli1',
+    transportadora:'Sul Express Cargas',
+    status:'Entregue',
+    endereco:'Rod. Castelo Branco, Km 50 - Sorocaba/SP',
+    prazo: daysAgo(1), peso:42.0, obs:'',
+    criadoEm: daysAgo(10),
+    eventos:[
+      { status:'Pedido criado',     loc:'Centro de distribuição',    obs:'', ts: daysAgo(10), icon:'📋' },
+      { status:'Em preparação',     loc:'Armazém Suzano',            obs:'', ts: daysAgo(9), icon:'⚙️' },
+      { status:'Em transporte',     loc:'Hub Sorocaba',              obs:'', ts: daysAgo(7), icon:'🚛' },
+      { status:'Saiu para entrega', loc:'Base Sul Express - Sorocaba', obs:'', ts: daysAgo(2), icon:'🏃' },
+      { status:'Entregue',          loc:'Destino final',             obs:'Entregue e assinado por M. Santos', ts: daysAgo(1), icon:'✅' },
+    ]
+  },
+  {
+    id:'p4', codigo:'LT-2024-00144', nf:'NF-45125',
+    destinatario:'Delta Logística ME', clienteId:'cli3',
+    transportadora:'Norte Logística S.A.',
+    status:'Pedido criado',
+    endereco:'Av. Norte, 400 - Manaus/AM',
+    prazo: daysFromNow(5), peso:3.1, obs:'',
+    criadoEm: daysAgo(1),
+    eventos:[
+      { status:'Pedido criado', loc:'Centro de distribuição', obs:'Aguardando coleta da transportadora', ts: daysAgo(1), icon:'📋' },
+    ]
+  },
+  {
+    id:'p5', codigo:'LT-2024-00140', nf:'NF-45121',
+    destinatario:'Epsilon Distribuidora', clienteId:'cli2',
+    transportadora:'Rápido Transportes Ltda.',
+    status:'Em transporte',
+    endereco:'Rua XV de Novembro, 50 - Curitiba/PR',
+    prazo: daysAgo(1), peso:22.0, obs:'Urgente',
+    criadoEm: daysAgo(7),
+    eventos:[
+      { status:'Pedido criado',  loc:'Centro SP', obs:'', ts: daysAgo(7), icon:'📋' },
+      { status:'Em preparação', loc:'Armazém',   obs:'', ts: daysAgo(6), icon:'⚙️' },
+      { status:'Em transporte', loc:'Em trânsito para Curitiba', obs:'Atraso por chuvas na BR-116', ts: daysAgo(4), icon:'🚛' },
+    ]
+  },
+];
+
+let ocorrencias = [
+  { id:'01001', pedido:'NF-45121', tipo:'Atraso', status:'Em análise', desc:'Veículo parado por interdição na BR-116 devido a chuvas. Estimativa de atraso: 2 dias.', data: daysAgo(3), transportadora:'Rápido Transportes Ltda.', comentarios:[
+    { autor:'Carlos Rápido', texto:'Ocorrência registrada. Aguardando normalização da rodovia.', data: daysAgo(3) },
+    { autor:'Ana Administrativa', texto:'Ciente. Notificando cliente sobre o atraso.', data: daysAgo(2) },
+  ], anexos:[] },
+  { id:'01002', pedido:'NF-44999', tipo:'Avaria', status:'Aberto', desc:'Caixa chegou amassada. Produto interno com possível dano.', data: daysAgo(1), transportadora:'TransBrasil Logística', comentarios:[
+    { autor:'Sistema', texto:'Ocorrência registrada automaticamente via checklist de entrega.', data: daysAgo(1) },
+  ], anexos:['foto_avaria.jpg'] },
+  { id:'01003', pedido:'NF-44890', tipo:'Extravio', status:'Resolvido', desc:'Volume não localizado no hub de São Paulo. Após busca, encontrado em área de triagem errada.', data: daysAgo(8), transportadora:'Sul Express Cargas', comentarios:[
+    { autor:'Ana Administrativa', texto:'Volume localizado e redirecionado.', data: daysAgo(6) },
+    { autor:'Sistema', texto:'Status alterado para Resolvido.', data: daysAgo(5) },
+  ], anexos:[] },
+];
+
+let currentUser = null;
+let selectedPedido = null;
+let selectedOco = null;
+let uploadedFiles = [];
+let comprovanteFile = null;
+let selectedTranspPedido = null;
+const charts = {};
+
+// ════════════════════════════════════════════════════════
+//   HELPERS
+// ════════════════════════════════════════════════════════
+function daysAgo(n) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return d.toISOString().split('T')[0];
+}
+function daysFromNow(n) {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return d.toISOString().split('T')[0];
+}
+function fmtDate(s) {
+  if (!s) return '—';
+  const [y,m,d] = s.split('T')[0].split('-');
+  return `${d}/${m}/${y}`;
+}
+function fmtDT(s) {
+  if (!s) return '—';
+  const d = new Date(s);
+  return d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function statusStepIndex(status) {
+  return STEP_LABELS.indexOf(status);
+}
+function getSlaInfo(p) {
+  if (!p.prazo) return { label:'—', pct:50, cls:'sla-ok', badge:'ok' };
+  const prazo = new Date(p.prazo);
+  const hoje = new Date();
+  const criado = new Date(p.criadoEm);
+  const total = Math.max(1,(prazo - criado)/(1000*60*60*24));
+  const decorrido = (hoje - criado)/(1000*60*60*24);
+  const pct = Math.min(100,Math.round((decorrido/total)*100));
+  if (p.status === 'Entregue') return { label:'Entregue no prazo', pct:100, cls:'sla-ok', badge:'ok' };
+  if (hoje > prazo) return { label:'Atrasado', pct:100, cls:'sla-over', badge:'over' };
+  if (pct >= 75) return { label:`${Math.ceil((prazo-hoje)/(1000*60*60*24))}d restantes`, pct, cls:'sla-warn', badge:'warn' };
+  return { label:`${Math.ceil((prazo-hoje)/(1000*60*60*24))}d restantes`, pct, cls:'sla-ok', badge:'ok' };
+}
+function slaHtml(p) {
+  const s = getSlaInfo(p);
+  return `<div style="display:flex;align-items:center;gap:8px;">
+    <div class="sla-track" style="width:60px;"><div class="sla-fill ${s.cls}" style="width:${s.pct}%;"></div></div>
+    <span style="font-size:11px;color:var(--g500);">${s.label}</span>
+  </div>`;
+}
+function statusBadgeHtml(s) {
+  const map = {
+    'Pedido criado':'criado','Em preparação':'preparacao','Em transporte':'transporte',
+    'Saiu para entrega':'saiu','Entregue':'entregue'
+  };
+  return `<span class="badge badge-${map[s]||'criado'}">${s}</span>`;
+}
+function renderMiniSteps(status) {
+  const idx = statusStepIndex(status);
+  return STEP_LABELS.map((_, i) => `<div class="mini-step${i < idx?' done':i===idx?' active':''}"></div>`).join('');
+}
+function ocoBadge(tipo) {
+  const map = {Atraso:'atraso',Avaria:'avaria',Extravio:'extravio',Outros:'outros'};
+  return `<span class="badge badge-${map[tipo]||'outros'}">${tipo}</span>`;
+}
+function statusClass(s){return{Aberto:'aberto','Em análise':'analise',Resolvido:'resolvido'}[s]||'aberto';}
+
+function myPedidos() {
+  if (!currentUser) return [];
+  if (currentUser.role === 'admin') return pedidos;
+  if (currentUser.role === 'transportadora') return pedidos.filter(p => p.transportadora === currentUser.transportadora);
+  if (currentUser.role === 'cliente') return pedidos.filter(p => p.clienteId === currentUser.clienteId);
+  return [];
+}
+function myOcorrencias() {
+  if (!currentUser) return [];
+  if (currentUser.role === 'admin') return ocorrencias;
+  if (currentUser.role === 'transportadora') return ocorrencias.filter(o => o.transportadora === currentUser.transportadora);
+  return ocorrencias;
+}
+
+// ════════════════════════════════════════════════════════
+//   TRACKING PUBLIC
+// ════════════════════════════════════════════════════════
+function showTrackingPage() {
+  document.getElementById('trackingPage').style.display = 'flex';
+  document.getElementById('loginScreen').classList.remove('visible');
+  document.getElementById('app').classList.remove('visible');
+}
+function goLogin(role) {
+  document.getElementById('trackingPage').style.display = 'none';
+  document.getElementById('loginScreen').classList.add('visible');
+  const presets = { admin:'admin@suzano.com.br', transportadora:'trans@logistica.com', cliente:'cliente@empresa.com' };
+  if (presets[role]) document.getElementById('loginEmail').value = presets[role];
+}
+function rastrearPedido() {
+  const code = document.getElementById('trackCodeInput').value.trim().toUpperCase();
+  if (!code) { alert('Digite o código de rastreio'); return; }
+  const p = pedidos.find(x => x.codigo.toUpperCase().includes(code) || x.nf.toUpperCase().includes(code));
+  const result = document.getElementById('trackResult');
+  if (!p) {
+    result.style.display = 'none';
+    showToastPublic('Pedido não encontrado. Verifique o código e tente novamente.');
+    return;
+  }
+  result.classList.remove('visible');
+  result.style.display = '';
+  setTimeout(() => result.classList.add('visible'), 10);
+
+  document.getElementById('trResultId').textContent = p.codigo;
+  document.getElementById('trResultOrder').textContent = `Destinatário: ${p.destinatario}`;
+  document.getElementById('trResultCarrier').textContent = p.transportadora;
+  document.getElementById('trResultDate').textContent = `Prazo: ${fmtDate(p.prazo)}`;
+  document.getElementById('trResultBadge').innerHTML = statusBadgeHtml(p.status);
+
+  // Steps
+  const idx = statusStepIndex(p.status);
+  document.getElementById('trackSteps').innerHTML = STEP_LABELS.map((lbl, i) => `
+    <div class="track-step ${i < idx?'done':i===idx?'active':''}">
+      <div class="step-dot">${i < idx ? '✓' : STEP_ICONS[i]}</div>
+      <span class="step-label">${lbl}</span>
+    </div>
+  `).join('');
+
+  // SLA
+  const sla = getSlaInfo(p);
+  document.getElementById('trSlaBar').innerHTML = `
+    <div class="sla-label"><span>Progresso de entrega</span><span>${sla.label}</span></div>
+    <div class="sla-track"><div class="sla-fill ${sla.cls}" style="width:${sla.pct}%;"></div></div>
+  `;
+
+  // Timeline
+  document.getElementById('trTimeline').innerHTML = [...p.eventos].reverse().map(e => `
+    <div class="tl-item">
+      <div class="tl-dot">${e.icon}</div>
+      <div class="tl-body">
+        <div class="tl-status">${e.status}</div>
+        <div class="tl-loc">📍 ${e.loc}</div>
+        ${e.obs ? `<div class="tl-loc" style="color:var(--g400);">${e.obs}</div>` : ''}
+        <div class="tl-time">${fmtDate(e.ts)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+function showToastPublic(msg) {
+  // simple alert for public page
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#c0392b;color:white;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:600;z-index:9999;';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+document.getElementById('trackCodeInput').addEventListener('keydown', e => { if(e.key==='Enter') rastrearPedido(); });
+
+// ════════════════════════════════════════════════════════
+//   AUTH
+// ════════════════════════════════════════════════════════
+function switchTab(mode, el) {
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('loginForm').style.display = mode === 'login' ? '' : 'none';
+  document.getElementById('registerForm').style.display = mode === 'register' ? '' : 'none';
+}
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  const user  = USERS.find(u => u.email === email && u.pass === pass);
+  if (!user) { showToast('error','Credenciais inválidas','E-mail ou senha incorretos.'); return; }
+  login(user);
+}
+function doRegister() {
+  const nome  = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const role  = document.getElementById('regRole').value;
+  const pass  = document.getElementById('regPass').value;
+  if (!nome || !email || !pass) { showToast('error','Campos obrigatórios','Preencha todos os campos.'); return; }
+  if (pass.length < 6) { showToast('error','Senha fraca','Mínimo 6 caracteres.'); return; }
+  const newUser = { id:'u'+Date.now(), email, pass, nome, role, transportadora: role==='transportadora'?TRANSPORTADORAS[0]:null, avatar:'ua-purple' };
+  USERS.push(newUser);
+  login(newUser);
+  showToast('success','Conta criada!',`Bem-vindo(a), ${nome}!`);
+}
+function login(user) {
+  currentUser = user;
+  document.getElementById('loginScreen').classList.remove('visible');
+  document.getElementById('trackingPage').style.display = 'none';
+  document.getElementById('app').classList.add('visible');
+
+  // Setup UI
+  document.getElementById('userAvatar').textContent = user.nome[0].toUpperCase();
+  document.getElementById('userAvatar').className = `user-avatar ${user.avatar||'ua-green'}`;
+  document.getElementById('userNameDisplay').textContent = user.nome;
+  document.getElementById('userRoleDisplay').textContent = user.role === 'admin' ? 'Administrador' : user.role === 'transportadora' ? 'Transportadora' : 'Cliente';
+
+  const roleMap = { admin:'admin', transportadora:'transportadora', cliente:'cliente' };
+  document.getElementById('topbarRole').className = `role-badge ${roleMap[user.role]}`;
+  document.getElementById('topbarRole').textContent = user.role === 'admin' ? '👑 Administrador' : user.role === 'transportadora' ? '🚚 Transportadora' : '👤 Cliente';
+
+  document.getElementById('navAdminSection').style.display = user.role === 'admin' ? '' : 'none';
+  document.getElementById('navTranspSection').style.display = user.role === 'transportadora' ? '' : 'none';
+  document.getElementById('navClienteSection').style.display = user.role === 'cliente' ? '' : 'none';
+
+  // Populate dropdowns
+  ['npTransp','pmSelectTransp'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = '<option value="">Sem transportadora</option>' + TRANSPORTADORAS.map(t => `<option>${t}</option>`).join('');
+  });
+  ['pedidoFilterTransp','adminFilterTransp'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = '<option value="">Todas as transportadoras</option>' + TRANSPORTADORAS.map(t => `<option>${t}</option>`).join('');
+  });
+
+  // Set default prazo
+  document.getElementById('novaDataOco').value = new Date().toISOString().split('T')[0];
+  document.getElementById('novaTransp').value = user.transportadora || '';
+
+  const npPrazo = document.getElementById('npPrazo');
+  if (npPrazo) npPrazo.value = daysFromNow(7);
+
+  navTo('dashboard', document.querySelector('.nav-item'));
+  renderAll();
+}
+function doLogout() {
+  currentUser = null;
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('trackingPage').style.display = 'flex';
+  Object.values(charts).forEach(c => { if(c) c.destroy(); });
+}
+
+// ════════════════════════════════════════════════════════
+//   NAVIGATION
+// ════════════════════════════════════════════════════════
+const TITLES = {
+  dashboard:'Dashboard', pedidos:'Pedidos', meusPedidos:'Meus Pedidos',
+  ocorrencias:'Ocorrências', novaOco:'Nova Ocorrência', novoPedido:'Novo Pedido',
+  updateStatus:'Atualizar Status', admin:'Painel Admin'
+};
+function navTo(page, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+page)?.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (navEl) navEl.classList.add('active');
+  document.getElementById('topbarTitle').textContent = TITLES[page] || page;
+  if (page==='dashboard') renderDashboard();
+  if (page==='pedidos') renderPedidos();
+  if (page==='meusPedidos') renderMeusPedidos();
+  if (page==='ocorrencias') renderOcorrencias();
+  if (page==='admin') renderAdmin();
+  if (page==='updateStatus') renderTranspPedidos();
+}
+
+// ════════════════════════════════════════════════════════
+//   RENDER ALL
+// ════════════════════════════════════════════════════════
+function renderAll() {
+  renderDashboard();
+  updateNavBadges();
+}
+function updateNavBadges() {
+  const peds = myPedidos().filter(p => p.status !== 'Entregue').length;
+  const ocos = myOcorrencias().filter(o => o.status === 'Aberto').length;
+  document.getElementById('navBadgePedidos').textContent = peds;
+  document.getElementById('navBadgeOco').textContent = ocos;
+}
+
+// ════════════════════════════════════════════════════════
+//   DASHBOARD
+// ════════════════════════════════════════════════════════
+function renderDashboard() {
+  const list = myPedidos();
+  const total = list.length;
+  const andamento = list.filter(p => p.status !== 'Entregue').length;
+  const entregues = list.filter(p => p.status === 'Entregue').length;
+  const atrasados = list.filter(p => getSlaInfo(p).badge === 'over' && p.status !== 'Entregue').length;
+  const ocos = myOcorrencias().filter(o => o.status !== 'Resolvido').length;
+
+  document.getElementById('dashSubtitle').textContent = currentUser?.role === 'cliente'
+    ? 'Acompanhe o status das suas entregas'
+    : 'Visão geral da operação logística';
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi-card" style="--kpi-color:var(--green);--kpi-bg:var(--green-pale);">
+      <div class="kpi-icon">📦</div>
+      <div class="kpi-value">${total}</div>
+      <div class="kpi-label">Total de pedidos</div>
+      <div class="kpi-change up">↑ ativos no sistema</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:var(--orange);--kpi-bg:#fff3e0;">
+      <div class="kpi-icon">🚛</div>
+      <div class="kpi-value">${andamento}</div>
+      <div class="kpi-label">Em andamento</div>
+      <div class="kpi-change">📍 em trânsito</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:#16a34a;--kpi-bg:#dcfce7;">
+      <div class="kpi-icon">✅</div>
+      <div class="kpi-value">${entregues}</div>
+      <div class="kpi-label">Entregues</div>
+      <div class="kpi-change up">↑ concluídos</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:var(--red);--kpi-bg:var(--red-l);">
+      <div class="kpi-icon">⚠️</div>
+      <div class="kpi-value">${atrasados}</div>
+      <div class="kpi-label">Atrasados</div>
+      <div class="kpi-change down">${atrasados>0?'⚠️ Atenção necessária':'✓ Sem atrasos'}</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:var(--earth);--kpi-bg:var(--earth-l);">
+      <div class="kpi-icon">📋</div>
+      <div class="kpi-value">${ocos}</div>
+      <div class="kpi-label">Ocorrências abertas</div>
+      <div class="kpi-change ${ocos>0?'down':'up'}">${ocos>0?'⚠️ Pendentes':'✓ Tudo ok'}</div>
+    </div>
+  `;
+
+  // Recent table
+  const recent = [...list].sort((a,b) => b.criadoEm.localeCompare(a.criadoEm)).slice(0,5);
+  document.getElementById('recentTableBody').innerHTML = recent.length
+    ? recent.map(p => `
+      <tr onclick="openPedidoDetail('${p.id}')">
+        <td class="col-id">${p.codigo}</td>
+        <td class="col-pedido">${p.destinatario}</td>
+        <td style="font-size:13px;">${p.transportadora}</td>
+        <td>${statusBadgeHtml(p.status)}</td>
+        <td>${slaHtml(p)}</td>
+        <td>${fmtDate(p.criadoEm)}</td>
+        <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openPedidoDetail('${p.id}')">Ver →</button></td>
+      </tr>`).join('')
+    : `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">Nenhum pedido</div></div></td></tr>`;
+
+  renderCharts(list);
+}
+
+function renderCharts(list) {
+  // Line chart
+  const labels = [], vals = [];
+  for (let i=6;i>=0;i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const ds = d.toISOString().split('T')[0];
+    labels.push(d.toLocaleDateString('pt-BR',{weekday:'short'}));
+    vals.push(list.filter(p => p.eventos.some(e => e.ts.startsWith(ds))).length);
+  }
+  if (charts.line) charts.line.destroy();
+  charts.line = new Chart(document.getElementById('chartLine'), {
+    type:'line',
+    data:{ labels, datasets:[{ label:'Movimentações', data:vals, borderColor:'#1a6b3c', backgroundColor:'rgba(26,107,60,.08)', borderWidth:2.5, fill:true, tension:.4, pointBackgroundColor:'#1a6b3c', pointRadius:4 }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ y:{beginAtZero:true,ticks:{stepSize:1},grid:{color:'#f3f4f6'}}, x:{grid:{display:false}} } }
+  });
+
+  // Doughnut - status
+  const statusCounts = STEP_LABELS.map(s => list.filter(p=>p.status===s).length);
+  if (charts.donut) charts.donut.destroy();
+  charts.donut = new Chart(document.getElementById('chartDoughnut'), {
+    type:'doughnut',
+    data:{ labels:STEP_LABELS, datasets:[{ data:statusCounts, backgroundColor:['#0369a1','#a16207','#e07b2a','#6d28d9','#1a6b3c'], borderWidth:0 }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom',labels:{boxWidth:12,padding:14,font:{size:11}}}}, cutout:'65%' }
+  });
+}
+
+// ════════════════════════════════════════════════════════
+//   PEDIDOS
+// ════════════════════════════════════════════════════════
+function renderPedidos() {
+  const search = document.getElementById('pedidoSearch')?.value.toLowerCase()||'';
+  const fSt = document.getElementById('pedidoFilterStatus')?.value||'';
+  const fTr = document.getElementById('pedidoFilterTransp')?.value||'';
+  const fSla = document.getElementById('pedidoFilterSla')?.value||'';
+
+  let list = myPedidos().filter(p => {
+    if (search && !p.codigo.toLowerCase().includes(search) && !p.destinatario.toLowerCase().includes(search) && !p.nf.toLowerCase().includes(search)) return false;
+    if (fSt && p.status !== fSt) return false;
+    if (fTr && p.transportadora !== fTr) return false;
+    if (fSla && getSlaInfo(p).badge !== fSla) return false;
+    return true;
+  }).sort((a,b) => b.criadoEm.localeCompare(a.criadoEm));
+
+  document.getElementById('pedidosTableBody').innerHTML = list.length
+    ? list.map(p => `
+      <tr onclick="openPedidoDetail('${p.id}')">
+        <td class="col-id">${p.codigo}</td>
+        <td class="col-pedido">${p.destinatario}</td>
+        <td style="font-size:13px;">${p.transportadora}</td>
+        <td>${statusBadgeHtml(p.status)}</td>
+        <td>${slaHtml(p)}</td>
+        <td>${fmtDate(p.criadoEm)}</td>
+        <td><div class="row-actions">
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openPedidoDetail('${p.id}')">Detalhes</button>
+        </div></td>
+      </tr>`).join('')
+    : `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">Nenhum pedido encontrado</div></div></td></tr>`;
+}
+
+function renderMeusPedidos() {
+  const list = myPedidos();
+  document.getElementById('meusPedidosGrid').innerHTML = list.length
+    ? list.map(p => {
+        const sla = getSlaInfo(p);
+        return `
+        <div class="pedido-card" onclick="openPedidoDetail('${p.id}')">
+          <div class="pedido-card-top">
+            <div class="pedido-card-icon" style="background:var(--green-pale);">📦</div>
+            <div class="pedido-card-info">
+              <div class="pedido-card-code">${p.codigo} · ${p.nf}</div>
+              <div class="pedido-card-name">${p.destinatario}</div>
+            </div>
+            ${statusBadgeHtml(p.status)}
+          </div>
+          <div class="pedido-card-body">
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--g500);">
+              <span>📍 ${p.eventos[p.eventos.length-1]?.loc||'—'}</span>
+              <span>Prazo: ${fmtDate(p.prazo)}</span>
+            </div>
+            <div class="sla-bar" style="margin-top:10px;">
+              <div class="sla-track"><div class="sla-fill ${sla.cls}" style="width:${sla.pct}%;"></div></div>
+            </div>
+            <div class="pedido-mini-steps">${renderMiniSteps(p.status)}</div>
+          </div>
+        </div>`;
+      }).join('')
+    : `<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">Nenhum pedido encontrado</div></div>`;
+}
+
+// ════════════════════════════════════════════════════════
+//   PEDIDO DETAIL MODAL
+// ════════════════════════════════════════════════════════
+function openPedidoDetail(id) {
+  const p = pedidos.find(x => x.id === id);
+  if (!p) return;
+  selectedPedido = p;
+
+  document.getElementById('pmCode').textContent = `${p.codigo} · ${p.nf}`;
+  document.getElementById('pmDestinatario').textContent = p.destinatario;
+
+  const sla = getSlaInfo(p);
+  document.getElementById('pedidoDetailGrid').innerHTML = `
+    <div class="detail-item"><div class="detail-label">Status atual</div><div class="detail-value">${statusBadgeHtml(p.status)}</div></div>
+    <div class="detail-item"><div class="detail-label">Transportadora</div><div class="detail-value">${p.transportadora}</div></div>
+    <div class="detail-item"><div class="detail-label">Endereço de entrega</div><div class="detail-value">${p.endereco||'—'}</div></div>
+    <div class="detail-item"><div class="detail-label">Prazo de entrega</div><div class="detail-value">${fmtDate(p.prazo)} <span style="font-size:11px;color:var(--g400);">(${sla.label})</span></div></div>
+    <div class="detail-item"><div class="detail-label">Peso</div><div class="detail-value">${p.peso ? p.peso+'kg' : '—'}</div></div>
+    <div class="detail-item"><div class="detail-label">Criado em</div><div class="detail-value">${fmtDate(p.criadoEm)}</div></div>
+  `;
+
+  // Steps
+  const idx = statusStepIndex(p.status);
+  document.getElementById('modalTrackSteps').innerHTML = STEP_LABELS.map((lbl, i) => `
+    <div class="track-step ${i < idx?'done':i===idx?'active':''}">
+      <div class="step-dot">${i < idx ? '✓' : STEP_ICONS[i]}</div>
+      <span class="step-label">${lbl}</span>
+    </div>`).join('');
+
+  // Admin controls
+  const isAdmin = currentUser?.role === 'admin';
+  document.getElementById('pmAdminControls').style.display = isAdmin ? '' : 'none';
+  if (isAdmin) {
+    document.getElementById('pmSelectTransp').value = p.transportadora || '';
+    document.getElementById('pmSelectStatus').value = p.status;
+  }
+
+  // Timeline
+  document.getElementById('pedidoTimeline').innerHTML = [...p.eventos].reverse().map(e => `
+    <div class="tl-entry">
+      <div class="tl-bubble">${e.icon}</div>
+      <div class="tl-body">
+        <div class="tl-meta">${fmtDT(e.ts)}</div>
+        <div class="tl-text"><strong>${e.status}</strong> — ${e.loc}</div>
+        ${e.obs ? `<div style="font-size:12px;color:var(--g400);margin-top:2px;">${e.obs}</div>` : ''}
+      </div>
+    </div>`).join('');
+
+  openModal('pedidoModal');
+}
+
+function salvarAlteracoesAdmin() {
+  if (!selectedPedido || currentUser?.role !== 'admin') return;
+  const transp = document.getElementById('pmSelectTransp').value;
+  const status = document.getElementById('pmSelectStatus').value;
+  const oldStatus = selectedPedido.status;
+  selectedPedido.transportadora = transp;
+  if (status !== oldStatus) {
+    selectedPedido.status = status;
+    selectedPedido.eventos.push({ status, loc:'Atualizado pelo administrador', obs:`Status alterado de "${oldStatus}" para "${status}"`, ts:new Date().toISOString(), icon: STEP_ICONS[statusStepIndex(status)] || '📋' });
+  }
+  openPedidoDetail(selectedPedido.id);
+  renderAll();
+  showToast('success','Pedido atualizado!',`Status: ${status}`);
+}
+
+// ════════════════════════════════════════════════════════
+//   CRIAR PEDIDO
+// ════════════════════════════════════════════════════════
+function criarPedido() {
+  const dest = document.getElementById('npDestinatario').value.trim();
+  const nf   = document.getElementById('npNF').value.trim();
+  const transp = document.getElementById('npTransp').value;
+  const prazo  = document.getElementById('npPrazo').value;
+  const endereco = document.getElementById('npEndereco').value.trim();
+  const peso = parseFloat(document.getElementById('npPeso').value)||0;
+  const obs  = document.getElementById('npObs').value.trim();
+
+  if (!dest || !nf || !transp) { showToast('error','Campos obrigatórios','Preencha destinatário, NF e transportadora.'); return; }
+
+  showLoading(true);
+  setTimeout(() => {
+    const id = 'p' + Date.now();
+    const codigo = 'LT-2024-' + String(10000 + pedidos.length + 1).slice(1);
+    pedidos.unshift({
+      id, codigo, nf, destinatario:dest, clienteId:'cli_new',
+      transportadora: transp, status:'Pedido criado',
+      endereco, prazo, peso, obs, criadoEm: new Date().toISOString().split('T')[0],
+      eventos:[{ status:'Pedido criado', loc:'Centro de distribuição', obs: obs||'Pedido criado pelo administrador', ts: new Date().toISOString(), icon:'📋' }]
+    });
+    // Reset
+    ['npDestinatario','npNF','npEndereco','npPeso','npObs'].forEach(id => document.getElementById(id).value='');
+    showLoading(false);
+    updateNavBadges();
+    showToast('success','Pedido criado!',`${codigo} atribuído a ${transp}`);
+    navTo('pedidos', null);
+  }, 1000);
+}
+
+// ════════════════════════════════════════════════════════
+//   TRANSPORTADORA — UPDATE STATUS
+// ════════════════════════════════════════════════════════
+function renderTranspPedidos() {
+  const list = myPedidos().filter(p => p.status !== 'Entregue');
+  document.getElementById('transpPedidosList').innerHTML = list.length
+    ? list.map(p => `
+      <div onclick="selectTranspPedido('${p.id}')" id="tpItem-${p.id}"
+        style="padding:14px 18px;border-bottom:1px solid var(--g100);cursor:pointer;transition:var(--tr);"
+        onmouseover="this.style.background='var(--g50)'" onmouseout="this.style.background=''"
+      >
+        <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--g400);">${p.codigo}</div>
+        <div style="font-size:14px;font-weight:600;color:var(--g800);margin:2px 0;">${p.destinatario}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          ${statusBadgeHtml(p.status)}
+          <span style="font-size:11px;color:var(--g400);">Prazo: ${fmtDate(p.prazo)}</span>
+        </div>
+      </div>`).join('')
+    : `<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">Sem pedidos pendentes</div></div>`;
+}
+function selectTranspPedido(id) {
+  selectedTranspPedido = pedidos.find(p => p.id === id);
+  if (!selectedTranspPedido) return;
+  document.getElementById('updatePedidoInfo').value = `${selectedTranspPedido.codigo} — ${selectedTranspPedido.destinatario}`;
+  document.getElementById('updateNovoStatus').value = '';
+  document.getElementById('updateLocalizacao').value = '';
+  document.getElementById('updateObs').value = '';
+  document.getElementById('comprovanteInfo').textContent = '';
+  // Highlight selected
+  document.querySelectorAll('[id^="tpItem-"]').forEach(el => el.style.background='');
+  const sel = document.getElementById(`tpItem-${id}`);
+  if (sel) sel.style.background = 'var(--green-pale)';
+}
+function salvarAtualizacaoStatus() {
+  if (!selectedTranspPedido) { showToast('warning','Selecione um pedido','Clique em um pedido na lista à esquerda.'); return; }
+  const status = document.getElementById('updateNovoStatus').value;
+  const loc = document.getElementById('updateLocalizacao').value.trim();
+  const obs = document.getElementById('updateObs').value.trim();
+  if (!status) { showToast('error','Status obrigatório','Selecione o novo status.'); return; }
+
+  showLoading(true);
+  setTimeout(() => {
+    const oldStatus = selectedTranspPedido.status;
+    selectedTranspPedido.status = status;
+    selectedTranspPedido.eventos.push({
+      status, loc: loc || selectedTranspPedido.transportadora,
+      obs: obs || '', ts: new Date().toISOString(),
+      icon: STEP_ICONS[statusStepIndex(status)] || '📋'
+    });
+    showLoading(false);
+    renderTranspPedidos();
+    renderAll();
+    selectedTranspPedido = null;
+    document.getElementById('updatePedidoInfo').value = '';
+    document.getElementById('updateNovoStatus').value = '';
+    document.getElementById('updateLocalizacao').value = '';
+    document.getElementById('updateObs').value = '';
+    document.getElementById('comprovanteInfo').textContent = '';
+    showToast('success','Status atualizado!',`Pedido movido para "${status}"`);
+  }, 800);
+}
+function handleComprovanteUpload(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  comprovanteFile = f;
+  document.getElementById('comprovanteInfo').textContent = `📎 ${f.name} (${(f.size/1024).toFixed(0)}KB)`;
+}
+
+// ════════════════════════════════════════════════════════
+//   OCORRÊNCIAS
+// ════════════════════════════════════════════════════════
+function renderOcorrencias() {
+  const search = document.getElementById('searchInput')?.value.toLowerCase()||'';
+  const fSt = document.getElementById('filterStatus')?.value||'';
+  const fTipo = document.getElementById('filterTipo')?.value||'';
+  const fData = document.getElementById('filterData')?.value||'';
+
+  let list = myOcorrencias().filter(o => {
+    if (search && !o.pedido.toLowerCase().includes(search)) return false;
+    if (fSt && o.status !== fSt) return false;
+    if (fTipo && o.tipo !== fTipo) return false;
+    if (fData && o.data !== fData) return false;
+    return true;
+  }).sort((a,b) => b.data.localeCompare(a.data));
+
+  document.getElementById('ocorrenciasTableBody').innerHTML = list.length
+    ? list.map(o => `
+      <tr onclick="openOcoDetail('${o.id}')">
+        <td class="col-id">#${o.id}</td>
+        <td class="col-pedido">${o.pedido}</td>
+        <td style="font-size:13px;">${o.transportadora}</td>
+        <td>${ocoBadge(o.tipo)}</td>
+        <td><span class="badge badge-${statusClass(o.status)}">${o.status}</span></td>
+        <td>${fmtDate(o.data)}</td>
+        <td><div class="row-actions">
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openOcoDetail('${o.id}')">Detalhes</button>
+        </div></td>
+      </tr>`).join('')
+    : `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">Nenhuma ocorrência encontrada</div></div></td></tr>`;
+}
+
+function registrarOcorrencia() {
+  const pedido = document.getElementById('novaPedido').value.trim();
+  const tipo = document.getElementById('novaTipo').value;
+  const desc = document.getElementById('novaDesc').value.trim();
+  const dataOco = document.getElementById('novaDataOco').value;
+  if (!pedido || !tipo || !desc) { showToast('error','Campos obrigatórios','Preencha Pedido/NF, Tipo e Descrição.'); return; }
+
+  const btn = document.getElementById('btnRegistrar');
+  btn.innerHTML = '<span style="display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;"></span> Registrando...';
+  btn.disabled = true;
+  showLoading(true);
+
+  setTimeout(() => {
+    const newId = String(1000 + ocorrencias.length + 1).padStart(5,'0');
+    ocorrencias.unshift({
+      id: newId, pedido, tipo, desc,
+      data: dataOco || new Date().toISOString().split('T')[0],
+      status:'Aberto',
+      transportadora: currentUser.transportadora || 'Sem transportadora',
+      comentarios:[{ autor:currentUser.nome, texto:'Ocorrência registrada.', data:new Date().toISOString() }],
+      anexos: uploadedFiles.map(f=>f.name)
+    });
+    uploadedFiles = [];
+    document.getElementById('fileList').innerHTML='';
+    document.getElementById('novaPedido').value='';
+    document.getElementById('novaTipo').value='';
+    document.getElementById('novaDesc').value='';
+    document.getElementById('novaDataOco').value=new Date().toISOString().split('T')[0];
+    showLoading(false);
+    btn.innerHTML='✅ Registrar ocorrência';
+    btn.disabled=false;
+    updateNavBadges();
+    showToast('success','Ocorrência registrada!',`ID #${newId} criado com sucesso.`);
+    setTimeout(()=>navTo('ocorrencias',null),800);
+  }, 1200);
+}
+
+function openOcoDetail(id) {
+  const o = ocorrencias.find(x=>x.id===id);
+  if (!o) return;
+  selectedOco = o;
+  document.getElementById('detailTitle').textContent = `Ocorrência #${o.id}`;
+  document.getElementById('detailSubtitle').textContent = `${o.pedido} · ${o.tipo} · ${o.transportadora}`;
+  document.getElementById('detailGrid').innerHTML = `
+    <div class="detail-item"><div class="detail-label">Pedido/NF</div><div class="detail-value" style="font-size:16px;font-weight:700;">${o.pedido}</div></div>
+    <div class="detail-item"><div class="detail-label">Status</div><div class="detail-value"><span class="badge badge-${statusClass(o.status)}">${o.status}</span></div></div>
+    <div class="detail-item"><div class="detail-label">Tipo</div><div class="detail-value">${ocoBadge(o.tipo)}</div></div>
+    <div class="detail-item"><div class="detail-label">Data da ocorrência</div><div class="detail-value">${fmtDate(o.data)}</div></div>
+    <div class="detail-item"><div class="detail-label">Transportadora</div><div class="detail-value">${o.transportadora}</div></div>
+    <div class="detail-item"><div class="detail-label">Anexos</div><div class="detail-value">${o.anexos.length?o.anexos.join(', '):'Nenhum'}</div></div>
+  `;
+  document.getElementById('detailDesc').textContent = o.desc;
+  document.getElementById('timelineContent').innerHTML = o.comentarios.map(c=>`
+    <div class="tl-entry">
+      <div class="tl-bubble">💬</div>
+      <div class="tl-body">
+        <div class="tl-meta">${c.autor} · ${fmtDT(c.data)}</div>
+        <div class="tl-text">${c.texto}</div>
+      </div>
+    </div>`).join('');
+  const isAdmin = currentUser?.role==='admin';
+  document.getElementById('adminControls').style.display=isAdmin?'':'none';
+  if(isAdmin) document.getElementById('newStatus').value=o.status;
+  document.getElementById('newComment').value='';
+  openModal('detailModal');
+}
+
+function saveComment() {
+  if (!selectedOco) return;
+  const txt = document.getElementById('newComment').value.trim();
+  if (!txt) { showToast('warning','Atenção','Digite um comentário.'); return; }
+  selectedOco.comentarios.push({ autor:currentUser.nome, texto:txt, data:new Date().toISOString() });
+  document.getElementById('newComment').value='';
+  openOcoDetail(selectedOco.id);
+  showToast('success','Comentário adicionado','Histórico atualizado.');
+}
+
+function updateStatus() {
+  if (!selectedOco || currentUser?.role!=='admin') return;
+  const newSt = document.getElementById('newStatus').value;
+  const old = selectedOco.status;
+  if (newSt===old) { showToast('warning','Sem alteração','O status já é '+old); return; }
+  selectedOco.status = newSt;
+  selectedOco.comentarios.push({ autor:currentUser.nome, texto:`Status alterado de "${old}" para "${newSt}".`, data:new Date().toISOString() });
+  openOcoDetail(selectedOco.id);
+  renderAll();
+  showToast('success','Status atualizado!',`Movido para "${newSt}".`);
+}
+
+// ════════════════════════════════════════════════════════
+//   ADMIN PANEL
+// ════════════════════════════════════════════════════════
+function renderAdmin() {
+  const fSt = document.getElementById('adminFilterStatus')?.value||'';
+  const fTr = document.getElementById('adminFilterTransp')?.value||'';
+
+  let list = pedidos.filter(p => {
+    if (fSt && p.status!==fSt) return false;
+    if (fTr && p.transportadora!==fTr) return false;
+    return true;
+  });
+
+  const total = pedidos.length;
+  const entregues = pedidos.filter(p=>p.status==='Entregue').length;
+  const atrasados = pedidos.filter(p=>getSlaInfo(p).badge==='over'&&p.status!=='Entregue').length;
+  const tma = list.filter(p=>p.status==='Entregue').length
+    ? Math.round(list.filter(p=>p.status==='Entregue').reduce((acc,p)=>{
+        const d = new Date(p.prazo)-new Date(p.criadoEm);
+        return acc + d/(1000*60*60*24);
+      },0) / Math.max(1,list.filter(p=>p.status==='Entregue').length))
+    : 0;
+
+  document.getElementById('adminKpiGrid').innerHTML = `
+    <div class="kpi-card" style="--kpi-color:var(--green);--kpi-bg:var(--green-pale);">
+      <div class="kpi-icon">📦</div><div class="kpi-value">${total}</div>
+      <div class="kpi-label">Total de pedidos</div></div>
+    <div class="kpi-card" style="--kpi-color:#16a34a;--kpi-bg:#dcfce7;">
+      <div class="kpi-icon">✅</div><div class="kpi-value">${entregues}</div>
+      <div class="kpi-label">Entregues</div></div>
+    <div class="kpi-card" style="--kpi-color:var(--red);--kpi-bg:var(--red-l);">
+      <div class="kpi-icon">⚠️</div><div class="kpi-value">${atrasados}</div>
+      <div class="kpi-label">Atrasados</div></div>
+    <div class="kpi-card" style="--kpi-color:var(--teal);--kpi-bg:var(--teal-l);">
+      <div class="kpi-icon">⏱️</div><div class="kpi-value">${tma}d</div>
+      <div class="kpi-label">Tempo médio entrega</div></div>
+  `;
+
+  // Admin table
+  document.getElementById('adminTableBody').innerHTML = list.map(p => `
+    <tr onclick="openPedidoDetail('${p.id}')">
+      <td class="col-id">${p.codigo}</td>
+      <td class="col-pedido">${p.destinatario}</td>
+      <td style="font-size:13px;">${p.transportadora}</td>
+      <td>${statusBadgeHtml(p.status)}</td>
+      <td>${slaHtml(p)}</td>
+      <td>${fmtDate(p.prazo)}</td>
+      <td><div class="row-actions">
+        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openPedidoDetail('${p.id}')">Editar</button>
+      </div></td>
+    </tr>`).join('') || `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">Nenhum pedido</div></div></td></tr>`;
+
+  // SLA by carrier
+  document.getElementById('slaByTransp').innerHTML = TRANSPORTADORAS.map(t => {
+    const tPeds = pedidos.filter(p => p.transportadora === t);
+    const onTime = tPeds.filter(p => p.status==='Entregue' || getSlaInfo(p).badge==='ok').length;
+    const pct = tPeds.length ? Math.round((onTime/tPeds.length)*100) : 0;
+    const cls = pct >= 85 ? 'sla-ok' : pct >= 60 ? 'sla-warn' : 'sla-over';
+    return `<div style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--g700);margin-bottom:6px;">
+        <span>${t.split(' ')[0]} ${t.split(' ')[1]||''}</span>
+        <span>${pct}% no prazo</span>
+      </div>
+      <div class="sla-track" style="height:8px;"><div class="sla-fill ${cls}" style="width:${pct}%;"></div></div>
+      <div style="font-size:11px;color:var(--g400);margin-top:3px;">${tPeds.length} pedido(s) no período</div>
+    </div>`;
+  }).join('');
+
+  // Admin bar chart
+  if (charts.admin) charts.admin.destroy();
+  charts.admin = new Chart(document.getElementById('chartAdmin'), {
+    type:'bar',
+    data:{
+      labels: TRANSPORTADORAS.map(t => t.split(' ')[0]),
+      datasets:[
+        { label:'Entregues', data: TRANSPORTADORAS.map(t => pedidos.filter(p=>p.transportadora===t&&p.status==='Entregue').length), backgroundColor:'#1a6b3c', borderRadius:4 },
+        { label:'Em andamento', data: TRANSPORTADORAS.map(t => pedidos.filter(p=>p.transportadora===t&&p.status!=='Entregue').length), backgroundColor:'#0d4f6e', borderRadius:4 },
+        { label:'Atrasados', data: TRANSPORTADORAS.map(t => pedidos.filter(p=>p.transportadora===t&&getSlaInfo(p).badge==='over'&&p.status!=='Entregue').length), backgroundColor:'#c0392b', borderRadius:4 },
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{boxWidth:12,padding:14,font:{size:11}}}},
+      scales:{ y:{beginAtZero:true,ticks:{stepSize:1},grid:{color:'#f3f4f6'}}, x:{grid:{display:false}} }
+    }
+  });
+}
+
+// ════════════════════════════════════════════════════════
+//   FILE UPLOAD
+// ════════════════════════════════════════════════════════
+function handleFileUpload(e) {
+  const files = Array.from(e.target.files);
+  uploadedFiles.push(...files);
+  const list = document.getElementById('fileList');
+  files.forEach(f => {
+    const tag = document.createElement('div');
+    tag.className = 'file-tag';
+    tag.innerHTML = `📄 ${f.name} <button onclick="this.parentElement.remove()">✕</button>`;
+    list.appendChild(tag);
+  });
+}
+
+// ════════════════════════════════════════════════════════
+//   MODAL UTILS
+// ════════════════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  if (id==='pedidoModal') selectedPedido = null;
+  if (id==='detailModal') selectedOco = null;
+}
+
+// ════════════════════════════════════════════════════════
+//   TOAST + LOADING
+// ════════════════════════════════════════════════════════
+function showLoading(show) {
+  document.getElementById('loadingOverlay').classList.toggle('show', show);
+}
+function showToast(type, title, msg) {
+  const icons = { success:'✅', error:'❌', warning:'⚠️', info:'ℹ️' };
+  const toast = document.createElement('div');
+  toast.className = `toast${type==='error'?' error':type==='warning'?' warning':''}`;
+  toast.innerHTML = `
+    <div class="toast-icon">${icons[type]||'ℹ️'}</div>
+    <div class="toast-text">
+      <div class="toast-title">${title}</div>
+      ${msg?`<div class="toast-msg">${msg}</div>`:''}
+    </div>`;
+  document.getElementById('toastContainer').appendChild(toast);
+  setTimeout(()=>{ toast.style.animation='toastOut .3s ease forwards'; setTimeout(()=>toast.remove(),300); }, 3500);
+}
+
+// ════════════════════════════════════════════════════════
+//   INIT
+// ════════════════════════════════════════════════════════
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.key==='Escape') {
+    closeModal('pedidoModal');
+    closeModal('detailModal');
+  }
+});
+// Show tracking page by default
+document.getElementById('trackingPage').style.display = 'flex';
+</script>
+</body>
+</html>
