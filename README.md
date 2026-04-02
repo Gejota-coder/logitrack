@@ -1,246 +1,147 @@
-# 🌿 LogiTrack — Gestão de Ocorrências Logísticas | Suzano
+# 🚛 LogiTrack v2 — Gestão Logística Completa | Suzano S.A.
 
-Sistema SaaS completo para gestão de ocorrências logísticas de transportadoras parceiras da Suzano S.A.
+Sistema SaaS completo para rastreamento de pedidos e gestão de ocorrências logísticas, com portais dedicados para clientes, transportadoras e administradores.
+
+---
+
+## ✨ O que há de novo na v2
+
+| Recurso | v1 | v2 |
+|---------|----|----|
+| Página pública de rastreamento | ❌ | ✅ |
+| Portal do cliente | ❌ | ✅ |
+| Painel da transportadora (update de status) | ❌ | ✅ |
+| Tracking com timeline visual | ❌ | ✅ |
+| Criação de pedidos (admin) | ❌ | ✅ |
+| Indicador de SLA automático | ❌ | ✅ |
+| 3 tipos de usuário | ❌ | ✅ |
+| Gráfico de performance por transportadora | ❌ | ✅ |
 
 ---
 
 ## 🚀 Como rodar
 
-### Versão standalone (HTML puro)
+### Versão standalone (sem backend)
 ```bash
-# Abra diretamente no navegador:
-open index.html
+# Abra direto no navegador — zero dependências:
+open index.html   # ou logitrack.html
 ```
 
-### Versão Next.js (para produção com Supabase)
+### Versão Next.js + Supabase (produção)
 ```bash
-# 1. Instale dependências
+# 1. Clone e instale
 npm install
 
 # 2. Configure variáveis de ambiente
 cp .env.example .env.local
-# Edite .env.local com suas credenciais do Supabase
+# Preencha com suas credenciais do Supabase
 
-# 3. Rode o banco (SQL abaixo)
+# 3. Execute o schema no Supabase SQL Editor
+# → Use schema_v2.sql
 
-# 4. Inicie o servidor de desenvolvimento
+# 4. Rode localmente
 npm run dev
-
-# 5. Acesse http://localhost:3000
+# Acesse http://localhost:3000
 ```
 
 ---
 
 ## 🔑 Credenciais de demonstração
 
-| E-mail | Senha | Perfil |
-|--------|-------|--------|
-| admin@suzano.com.br | senha123 | Administrador |
-| trans@logistica.com | senha123 | Transportadora |
-| transnorte@norte.com | senha123 | Transportadora |
+| E-mail | Senha | Perfil | Acesso |
+|--------|-------|--------|--------|
+| admin@suzano.com.br | senha123 | Administrador | Painel completo + criação de pedidos |
+| trans@logistica.com | senha123 | Transportadora | Rápido Transportes — atualiza status |
+| transnorte@norte.com | senha123 | Transportadora | Norte Logística |
+| cliente@empresa.com | senha123 | Cliente | Visualiza apenas seus pedidos |
+
+**Rastreamento público:** acesse sem login pela tela inicial. Códigos de teste: `LT-2024-00142`, `NF-45124`
 
 ---
 
-## 🗄️ Script SQL — Supabase
+## 👤 Fluxo por tipo de usuário
 
-Execute no SQL Editor do Supabase:
+### 🔍 Rastreio público (sem login)
+1. Acesse a página inicial
+2. Digite o código de rastreio ou número da NF
+3. Veja status atual, timeline de eventos e SLA
 
-```sql
--- ──────────────────────────────────────────
--- LogiTrack — Schema Supabase
--- ──────────────────────────────────────────
+### 👤 Cliente
+- Login → Dashboard com KPIs
+- "Meus Pedidos" → cards visuais com progresso
+- Clique em qualquer pedido → timeline completa
 
--- Tabela de transportadoras
-CREATE TABLE transportadoras (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  nome VARCHAR(255) NOT NULL,
-  cnpj VARCHAR(18) UNIQUE,
-  email VARCHAR(255),
-  telefone VARCHAR(20),
-  ativo BOOLEAN DEFAULT true,
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
+### 🚚 Transportadora
+- Login → Dashboard com seus pedidos
+- "Atualizar Status" → selecione o pedido → informe status, localização e comprovante
+- "Nova Ocorrência" → registre atrasos, avarias e extravios
 
--- Tabela de usuários (extende auth.users do Supabase)
-CREATE TABLE users (
-  id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
-  nome VARCHAR(255) NOT NULL,
-  email VARCHAR(255) NOT NULL,
-  role VARCHAR(20) DEFAULT 'transportadora' CHECK (role IN ('admin', 'transportadora')),
-  transportadora_id UUID REFERENCES transportadoras(id),
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
+### 🛡️ Administrador
+- Visão completa de todos os pedidos e transportadoras
+- "Novo Pedido" → crie pedidos e atribua transportadoras
+- "Painel Admin" → KPIs globais, gráfico de performance, SLA por transportadora
+- Altere status e transportadora de qualquer pedido
+- Gerencie ocorrências e resolva tickets
 
--- Tabela de ocorrências
-CREATE TABLE ocorrencias (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  numero SERIAL UNIQUE,
-  pedido_nf VARCHAR(100) NOT NULL,
-  tipo VARCHAR(50) NOT NULL CHECK (tipo IN ('Atraso','Avaria','Extravio','Outros')),
-  status VARCHAR(50) DEFAULT 'Aberto' CHECK (status IN ('Aberto','Em análise','Resolvido')),
-  descricao TEXT NOT NULL,
-  data_ocorrencia DATE DEFAULT CURRENT_DATE,
-  transportadora_id UUID NOT NULL REFERENCES transportadoras(id),
-  criado_por UUID NOT NULL REFERENCES users(id),
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW()
-);
+---
 
--- Tabela de comentários
-CREATE TABLE comentarios (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  ocorrencia_id UUID NOT NULL REFERENCES ocorrencias(id) ON DELETE CASCADE,
-  autor_id UUID NOT NULL REFERENCES users(id),
-  texto TEXT NOT NULL,
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
+## 📊 Indicador de SLA
 
--- Tabela de anexos
-CREATE TABLE anexos (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  ocorrencia_id UUID NOT NULL REFERENCES ocorrencias(id) ON DELETE CASCADE,
-  nome_arquivo VARCHAR(255) NOT NULL,
-  url TEXT NOT NULL,
-  tamanho INTEGER,
-  tipo_mime VARCHAR(100),
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
+O sistema calcula automaticamente o status de SLA de cada pedido:
 
--- Índices para performance
-CREATE INDEX idx_ocorrencias_status ON ocorrencias(status);
-CREATE INDEX idx_ocorrencias_transportadora ON ocorrencias(transportadora_id);
-CREATE INDEX idx_ocorrencias_tipo ON ocorrencias(tipo);
-CREATE INDEX idx_ocorrencias_data ON ocorrencias(data_ocorrencia DESC);
-CREATE INDEX idx_comentarios_ocorrencia ON comentarios(ocorrencia_id);
+| Cor | Significado |
+|-----|-------------|
+| 🟢 Verde | No prazo (>25% do tempo restante) |
+| 🟡 Amarelo | Atenção (≤25% do tempo restante) |
+| 🔴 Vermelho | Atrasado (prazo vencido) |
 
--- Trigger para atualizar updated_at
-CREATE OR REPLACE FUNCTION update_updated_at()
-RETURNS TRIGGER AS $$
-BEGIN NEW.updated_at = NOW(); RETURN NEW; END;
-$$ LANGUAGE plpgsql;
+---
 
-CREATE TRIGGER ocorrencias_updated_at
-BEFORE UPDATE ON ocorrencias
-FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+## 🗄️ Schema do banco (v2)
 
--- ──────────────────────────────────────────
--- Row Level Security (RLS)
--- ──────────────────────────────────────────
-
-ALTER TABLE ocorrencias ENABLE ROW LEVEL SECURITY;
-ALTER TABLE comentarios ENABLE ROW LEVEL SECURITY;
-ALTER TABLE anexos ENABLE ROW LEVEL SECURITY;
-
--- Transportadoras veem apenas suas próprias ocorrências
-CREATE POLICY "transportadora_own" ON ocorrencias
-  FOR ALL USING (
-    auth.uid() IN (
-      SELECT u.id FROM users u WHERE u.transportadora_id = ocorrencias.transportadora_id
-    )
-  );
-
--- Admins veem tudo
-CREATE POLICY "admin_all" ON ocorrencias
-  FOR ALL USING (
-    auth.uid() IN (SELECT id FROM users WHERE role = 'admin')
-  );
-
--- Mesma lógica para comentários
-CREATE POLICY "comentarios_own" ON comentarios
-  FOR ALL USING (
-    auth.uid() IN (
-      SELECT u.id FROM users u
-      JOIN ocorrencias o ON o.transportadora_id = u.transportadora_id
-      WHERE o.id = comentarios.ocorrencia_id
-    ) OR auth.uid() IN (SELECT id FROM users WHERE role = 'admin')
-  );
-
--- ──────────────────────────────────────────
--- Dados de seed (demo)
--- ──────────────────────────────────────────
-
-INSERT INTO transportadoras (nome, cnpj, email) VALUES
-  ('Rápido Transportes Ltda.', '12.345.678/0001-99', 'contato@rapido.com'),
-  ('TransBrasil Logística', '98.765.432/0001-11', 'contato@transbrasil.com'),
-  ('Sul Express Cargas', '55.444.333/0001-22', 'contato@sulexpress.com'),
-  ('Norte Logística S.A.', '11.222.333/0001-44', 'contato@nortelogistica.com');
+### Tabelas principais
 ```
+transportadoras     — cadastro de transportadoras
+users               — clientes, transportadoras e admins
+pedidos             — pedidos com rastreio
+status_updates      — histórico de eventos de cada pedido
+ocorrencias         — atrasos, avarias, extravios
+comentarios         — histórico de ocorrências
+anexos              — comprovantes e documentos
+```
+
+### Funções e triggers
+- `generate_pedido_codigo()` — código automático LT-YYYY-NNNNN
+- `fn_pedido_status_event()` — registra evento no histórico ao mudar status
+- `fn_check_sla()` — identifica pedidos com SLA vencido
+- `public_track_pedido(codigo)` — RPC pública para rastreio sem login
+
+Execute `schema_v2.sql` no SQL Editor do Supabase.
 
 ---
 
 ## 🌐 Deploy no Vercel
 
-### Método 1 — Deploy direto (HTML standalone)
+### HTML standalone
 ```bash
-# Instale Vercel CLI
 npm i -g vercel
-
-# Deploy
 vercel --prod
 ```
 
-### Método 2 — Next.js com Supabase
+### Next.js com Supabase
 ```bash
-# 1. Faça push para GitHub
-git init && git add . && git commit -m "feat: LogiTrack inicial"
+# 1. Push para GitHub
+git init && git add . && git commit -m "feat: LogiTrack v2"
 git remote add origin https://github.com/seu-usuario/logitrack.git
 git push -u origin main
 
-# 2. Importe no Vercel
-# → vercel.com/new → Import from GitHub
+# 2. Import no Vercel → vercel.com/new
 
-# 3. Configure variáveis de ambiente no painel Vercel:
-#    NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
-#    NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
-#    SUPABASE_SERVICE_ROLE_KEY=eyJ... (apenas server-side)
-```
-
----
-
-## 📁 Estrutura de pastas (Next.js)
-
-```
-logitrack/
-├── index.html              ← Versão standalone completa
-├── README.md
-├── .env.example
-│
-├── app/                    ← Next.js App Router
-│   ├── layout.tsx
-│   ├── page.tsx            ← Redirect para /dashboard
-│   ├── (auth)/
-│   │   ├── login/page.tsx
-│   │   └── register/page.tsx
-│   ├── dashboard/page.tsx
-│   ├── ocorrencias/
-│   │   ├── page.tsx
-│   │   └── [id]/page.tsx
-│   ├── nova/page.tsx
-│   └── admin/page.tsx
-│
-├── api/                    ← API Routes
-│   ├── ocorrencias/
-│   │   ├── route.ts        ← GET, POST
-│   │   └── [id]/route.ts   ← GET, PATCH, DELETE
-│   ├── comentarios/route.ts
-│   └── uploads/route.ts
-│
-├── components/
-│   ├── Sidebar.tsx
-│   ├── KpiCard.tsx
-│   ├── OcorrenciasTable.tsx
-│   ├── DetailModal.tsx
-│   └── ui/
-│       ├── Badge.tsx
-│       ├── Button.tsx
-│       └── Toast.tsx
-│
-├── lib/
-│   ├── supabase.ts         ← Cliente Supabase
-│   └── auth.ts             ← Helpers de autenticação
-│
-└── types/
-    └── index.ts            ← TypeScript types
+# 3. Configure as variáveis de ambiente:
+NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
+SUPABASE_SERVICE_ROLE_KEY=eyJ...
+NEXT_PUBLIC_APP_URL=https://logitrack.vercel.app
 ```
 
 ---
@@ -248,7 +149,6 @@ logitrack/
 ## ⚙️ Variáveis de ambiente
 
 ```env
-# .env.local
 NEXT_PUBLIC_SUPABASE_URL=https://seu-projeto.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
@@ -257,42 +157,95 @@ NEXT_PUBLIC_APP_URL=https://logitrack.vercel.app
 
 ---
 
-## 📦 Funcionalidades implementadas
+## 📁 Estrutura Next.js (produção)
 
-- ✅ Autenticação (login / cadastro / recuperação)
-- ✅ Perfis: Admin e Transportadora
-- ✅ Dashboard com KPIs e gráficos
-- ✅ Abertura de ocorrências com upload de arquivos
-- ✅ Listagem com filtros (status, tipo, data, busca)
-- ✅ Detalhes com histórico/timeline
-- ✅ Comentários por ocorrência
-- ✅ Alteração de status (admin)
-- ✅ Painel administrativo com visão completa
-- ✅ Notificações visuais (toast)
-- ✅ Loading states
-- ✅ Proteção de rotas
-- ✅ Design responsivo mobile/desktop
-- ✅ Identidade visual Suzano (verde, terroso, teal)
+```
+logitrack/
+├── logitrack.html          ← Versão standalone completa (este arquivo)
+├── schema_v2.sql           ← Schema Supabase completo
+├── README.md
+│
+├── app/
+│   ├── layout.tsx
+│   ├── page.tsx            ← Redireciona para /track ou /dashboard
+│   ├── track/page.tsx      ← Rastreio público
+│   ├── (auth)/login/page.tsx
+│   ├── dashboard/page.tsx
+│   ├── pedidos/
+│   │   ├── page.tsx
+│   │   └── [id]/page.tsx
+│   ├── meus-pedidos/page.tsx
+│   ├── nova-ocorrencia/page.tsx
+│   ├── novo-pedido/page.tsx
+│   ├── update-status/page.tsx
+│   └── admin/page.tsx
+│
+├── components/
+│   ├── Sidebar.tsx
+│   ├── TrackTimeline.tsx
+│   ├── PedidoCard.tsx
+│   ├── SlaIndicator.tsx
+│   ├── KpiCard.tsx
+│   └── ui/...
+│
+└── lib/
+    ├── supabase.ts
+    ├── auth.ts
+    └── sla.ts
+```
 
 ---
 
-## 🎨 Paleta de cores Suzano
+## 🎨 Paleta de cores
 
 | Token | Hex | Uso |
 |-------|-----|-----|
-| `--suzano-green` | `#1a6b3c` | Cor principal, CTAs |
-| `--suzano-green-light` | `#2d8f55` | Hover states |
-| `--suzano-earth` | `#8b6914` | Status "Aberto" |
-| `--suzano-teal` | `#0d4f6e` | Status "Em análise" |
-| `--suzano-orange` | `#e07b2a` | Tipo "Atraso" |
-| `--suzano-red` | `#c0392b` | Tipo "Avaria", erros |
+| `--green` | `#1a6b3c` | Cor principal, CTAs |
+| `--teal` | `#0d4f6e` | Admin, status Em análise |
+| `--purple` | `#6d28d9` | Clientes, Saiu para entrega |
+| `--orange` | `#e07b2a` | Em transporte, alertas |
+| `--red` | `#c0392b` | Erros, avarias, atrasos |
+
+---
+
+## 📦 Funcionalidades completas
+
+### Rastreamento
+- ✅ Página pública — sem login necessário
+- ✅ Busca por código de rastreio ou NF
+- ✅ Timeline visual de eventos
+- ✅ Indicador de SLA (no prazo / atenção / atrasado)
+- ✅ Histórico completo com localização
+
+### Pedidos
+- ✅ Criação pelo admin com atribuição de transportadora
+- ✅ Listagem com filtros (status, transportadora, SLA)
+- ✅ Cards visuais para clientes
+- ✅ Modal de detalhes com timeline
+
+### Transportadoras
+- ✅ Painel de pedidos atribuídos
+- ✅ Atualização de status com localização e observações
+- ✅ Upload de comprovante de entrega
+- ✅ Registro de ocorrências
+
+### Ocorrências
+- ✅ Tipos: Atraso, Avaria, Extravio, Outros
+- ✅ Histórico de comentários
+- ✅ Upload de anexos
+- ✅ Controle de status pelo admin
+
+### Dashboard & Analytics
+- ✅ KPIs por perfil de usuário
+- ✅ Gráfico de volume de movimentações (7 dias)
+- ✅ Donut chart de status
+- ✅ Gráfico de performance por transportadora
+- ✅ SLA em barra por transportadora
 
 ---
 
 ## 🤝 Desenvolvido para Suzano S.A.
 
-LogiTrack é um produto SaaS interno desenvolvido para gerenciar o ciclo de vida de ocorrências logísticas, desde o registro pela transportadora até a resolução pela equipe Suzano.
-
-**Versão:** 1.0.0  
-**Stack:** HTML/CSS/JS (standalone) | Next.js + Supabase (produção)  
-**Deploy:** Vercel  
+**Versão:** 2.0.0  
+**Stack:** HTML/CSS/JS (standalone) | Next.js + Supabase + Tailwind (produção)  
+**Deploy:** Vercel
